@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Superteam Earn Dark",
-  "version": "1.7.1",
-  "description": "Dark mode for Superteam Earn with 8 presets, custom themes, per-element colors, wallpapers, and font scaling.",
+  "name": "Superteam Themes",
+  "version": "1.8.0",
+  "description": "Themes for Superteam Earn with dark mode, 8 presets, custom palettes, wallpapers, and font scaling.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -17,7 +17,7 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "Superteam Earn Dark"
+    "default_title": "Superteam Themes"
   },
   "background": {
     "service_worker": "background/service-worker.js"

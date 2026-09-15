@@ -1,11 +1,11 @@
-# Chrome Web Store listing — Superteam Earn Dark
+# Chrome Web Store listing — Superteam Themes
 
 Copy/paste these fields into the Chrome Web Store Developer Dashboard.
 
 ---
 
 ## Name (≤ 45 chars)
-Superteam Earn Dark
+Superteam Themes
 
 ## Summary / short description (≤ 132 chars)
 Full customization for Superteam Earn — dark mode, named themes, per-element colors, wallpaper, fonts, section hiding.
@@ -23,7 +23,7 @@ https://github.com/deviverr/superteam-dark/issues
 
 ## Detailed description
 
-Superteam Earn Dark is a full customization system for superteam.fun/earn —
+Superteam Themes is a full customization system for superteam.fun/earn —
 bounties, projects, grants, profiles, leaderboards and everything in between.
 Dark mode is the foundation; on top of it you get complete control over color,
 wallpaper, layout, and what's visible on the page.

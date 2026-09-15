@@ -1,9 +1,9 @@
-# addons.mozilla.org submission pack — Superteam Earn Dark
+# addons.mozilla.org submission pack — Superteam Themes
 
 Everything needed to publish on AMO, ready to paste. Submit at
 https://addons.mozilla.org/developers/addon/submit/distribution
 
-Package: `dist/firefox/superteam-earn-dark-firefox-1.7.1.zip`
+Package: `dist/firefox/superteam-themes-firefox-1.8.0.zip`
 Validator: `npx web-ext lint --source-dir dist/firefox/unpacked` — **0 errors,
 0 warnings, 0 notices**.
 
@@ -16,12 +16,12 @@ Android testing, which produces a signed `.xpi` you install by hand.
 
 ## 2. Name (≤ 50 chars)
 ```
-Superteam Earn Dark
+Superteam Themes
 ```
 
 ## 3. Add-on URL slug
 ```
-superteam-earn-dark
+superteam-themes
 ```
 
 ## 4. Summary (≤ 250 chars)
@@ -35,7 +35,7 @@ Paste as-is. AMO's editor accepts plain text with blank lines between
 paragraphs; the ★ headings survive fine.
 
 ```
-Superteam Earn Dark is a full customization system for superteam.fun/earn —
+Superteam Themes is a full customization system for superteam.fun/earn —
 bounties, projects, grants, profiles, leaderboards and everything in between.
 Dark mode is the foundation; on top of it you get complete control over color,
 wallpaper, layout, and what's visible on the page.
@@ -200,7 +200,7 @@ below it. If Mozilla ever makes the key optional, both can drop to 128.0.
 
 ## Submission checklist
 
-- [x] `python store/build.py firefox` → `dist/firefox/superteam-earn-dark-firefox-1.7.1.zip`
+- [x] `python store/build.py firefox` → `dist/firefox/superteam-themes-firefox-1.8.0.zip`
 - [x] `npx web-ext lint --source-dir dist/firefox/unpacked` → 0 / 0 / 0
 - [x] Manifest version matches across all manifests (the build enforces it)
 - [x] Data collection declared as `none` in the manifest

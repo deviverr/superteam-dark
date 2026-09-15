@@ -1,6 +1,6 @@
-# superteam-dark
+# Superteam Themes
 
-Superteam Earn Dark — a full customization system for
+Superteam Themes — a full customization system for
 [superteam.fun/earn](https://superteam.fun/earn): dark mode, 8 presets, named
 custom themes, per-element colors, wallpaper, font size, and section hiding.
 
@@ -11,11 +11,11 @@ a small API shim differ.
 
 | Browser | Manifest | Background | Package | Status |
 |---|---|---|---|---|
-| Chrome / Edge / Brave | `manifest.json` | MV3 service worker | zip | published, v1.7 |
-| Firefox (desktop 140+) | `manifest.firefox.json` | MV3 event page | zip | ready to submit |
-| Firefox for Android (142+) | `manifest.firefox.json` | MV3 event page | zip | ready to submit |
-| Safari (macOS 13.3+) | `manifest.safari.json` | MV3 service worker | Xcode app | ready to submit |
-| Safari (iOS/iPadOS 16.4+) | `manifest.safari.json` | MV3 service worker | Xcode app | ready to submit |
+| Chrome / Edge / Brave | `manifest.json` | MV3 service worker | zip | published; next v1.8.0 |
+| Firefox (desktop 140+) | `manifest.firefox.json` | MV3 event page | zip | published; next v1.8.0 |
+| Firefox for Android (142+) | `manifest.firefox.json` | MV3 event page | zip | published; next v1.8.0 |
+| Safari (macOS 13.3+) | `manifest.safari.json` | MV3 service worker | Xcode app | published; next v1.8.0 |
+| Safari (iOS/iPadOS 16.4+) | `manifest.safari.json` | MV3 service worker | Xcode app | published; next v1.8.0 |
 
 Safari is the one target Apple does not take as a zip — it ships as a native
 app wrapping the extension, built from `safari/`. Both Apple platforms come

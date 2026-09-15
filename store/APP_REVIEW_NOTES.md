@@ -54,7 +54,7 @@ separately for the macOS one.
 1. Launch the container app from the home screen; hold on the instructions
    screen long enough to read it.
 2. Enable the extension — Settings > Apps > Safari > Extensions > Superteam
-   Earn Dark. Film this; it is the step reviewers most often miss.
+   Superteam Themes. Film this; it is the step reviewers most often miss.
 3. Open `https://superteam.fun/earn` in Safari.
 4. Tap the extensions button in the address bar (the puzzle icon right of the
    URL on iOS 18+, *not* the AA menu), then Always Allow > Always Allow on

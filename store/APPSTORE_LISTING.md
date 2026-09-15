@@ -1,4 +1,4 @@
-# App Store listing — Superteam Earn Dark (Safari)
+# App Store listing — Superteam Themes (Safari)
 
 Fields for App Store Connect. The product copy is deliberately identical to
 `STORE_LISTING.md` — same extension, same features — so only the fields Apple
@@ -10,7 +10,7 @@ with macOS and iOS/iPadOS targets.
 ---
 
 ## App Name (≤ 30 chars)
-Superteam Earn Dark
+Superteam Themes
 
 ## Subtitle (≤ 30 chars)
 Dark mode & themes for Earn
@@ -43,13 +43,13 @@ addition at the end:
 
 > Works in Safari on Mac, iPhone and iPad. On Mac, the customization panel
 > opens from the toolbar button; on iPhone and iPad, tap the extensions button
-> in the address bar and choose Superteam Earn Dark. The in-page theme button
+> in the address bar and choose Superteam Themes. The in-page theme button
 > also sits in Earn's own top bar on every page.
 
 Apple requires the description to state that the app installs a Safari
 extension, so open with:
 
-> Superteam Earn Dark is a Safari extension. After installing, turn it on in
+> Superteam Themes is a Safari extension. After installing, turn it on in
 > Safari's settings — the app walks you through it — and it applies to
 > superteam.fun/earn only.
 
@@ -80,13 +80,13 @@ otherwise have to ask about.
 > **How to see it working.** The extension only affects superteam.fun/earn.
 >
 > macOS: launch the app, click "Quit and Open Safari Settings", enable
-> Superteam Earn Dark, then open https://superteam.fun/earn and allow the
+> Superteam Themes, then open https://superteam.fun/earn and allow the
 > extension on that site. The page turns dark immediately, and a theme button
 > appears in Earn's top bar. The toolbar popup holds the full customization
 > panel.
 >
 > iOS/iPadOS: launch the app for the steps, or go to Settings › Apps › Safari ›
-> Extensions › Superteam Earn Dark and switch it on, setting superteam.fun to
+> Extensions › Superteam Themes and switch it on, setting superteam.fun to
 > Allow. Then open https://superteam.fun/earn in Safari and tap the
 > **extensions** button in the address bar — the puzzle-piece icon, to the
 > right of the URL, not the **AA** page settings menu. Choose Superteam Earn

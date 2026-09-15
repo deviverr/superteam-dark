@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package Superteam Earn Dark into store-ready zips.
+"""Package Superteam Themes into store-ready zips.
 
 Includes ONLY the extension runtime files — excludes the saved site example,
 brand-asset sources, store docs, dev scripts, and editor config.
@@ -16,8 +16,8 @@ Each target gets its own output folder, so the zip a store dashboard is
 waiting for can never be confused with the other engine's.
 
 Usage:  python store/build.py [chrome|firefox|all]   (default: all)
-Output: dist/chrome/superteam-earn-dark-<version>.zip
-        dist/firefox/superteam-earn-dark-firefox-<version>.zip
+Output: dist/chrome/superteam-themes-<version>.zip
+        dist/firefox/superteam-themes-firefox-<version>.zip
 """
 import json, os, shutil, sys, zipfile
 
@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Everything except the manifest — identical across both stores.
 SHARED = [
     "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "icons/icon128.png",
-    "assets/solana-dark-logo.svg",
+    "assets/solana-dark-logo.svg", "assets/superteam-themes-mark.png",
     "shared/browser-compat.js",
     "background/service-worker.js",
     "content/content.js", "content/dark.css",
@@ -35,8 +35,8 @@ SHARED = [
 
 TARGETS = {
     # target:  (source manifest, output subfolder, output name template)
-    "chrome":  ("manifest.json",         "chrome",  "superteam-earn-dark-{v}.zip"),
-    "firefox": ("manifest.firefox.json", "firefox", "superteam-earn-dark-firefox-{v}.zip"),
+    "chrome":  ("manifest.json",         "chrome",  "superteam-themes-{v}.zip"),
+    "firefox": ("manifest.firefox.json", "firefox", "superteam-themes-firefox-{v}.zip"),
 }
 
 

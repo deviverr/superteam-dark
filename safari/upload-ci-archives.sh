@@ -41,8 +41,8 @@ for platform in $PLATFORMS; do
   [ -d "$archive" ] || { echo "missing $archive" >&2; exit 1; }
 
   case "$platform" in
-    iOS)   app="$archive/Products/Applications/Superteam Earn Dark.app"; plist="$app/Info.plist" ;;
-    macOS) app="$archive/Products/Applications/Superteam Earn Dark.app"; plist="$app/Contents/Info.plist" ;;
+    iOS)   app="$archive/Products/Applications/Superteam Themes.app"; plist="$app/Info.plist" ;;
+    macOS) app="$archive/Products/Applications/Superteam Themes.app"; plist="$app/Contents/Info.plist" ;;
   esac
 
   host=$(/usr/libexec/PlistBuddy -c 'Print :BuildMachineOSBuild' "$plist")

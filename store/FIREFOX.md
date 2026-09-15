@@ -79,9 +79,9 @@ Output — one folder per target, so the two stores' packages can never be
 mixed up, plus an unpacked copy of each for loading directly:
 
 ```
-dist/chrome/superteam-earn-dark-<version>.zip           → Chrome Web Store
+dist/chrome/superteam-themes-<version>.zip              → Chrome Web Store
 dist/chrome/unpacked/                                   → chrome://extensions
-dist/firefox/superteam-earn-dark-firefox-<version>.zip  → addons.mozilla.org
+dist/firefox/superteam-themes-firefox-<version>.zip     → addons.mozilla.org
 dist/firefox/unpacked/                                  → about:debugging
 ```
 

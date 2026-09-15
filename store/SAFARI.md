@@ -140,11 +140,11 @@ marketing version.
 
 ## Testing on macOS
 
-1. Build and run the **Superteam Earn Dark (macOS)** scheme in Xcode.
+1. Build and run the **Superteam Themes (macOS)** scheme in Xcode.
 2. Safari → Settings → Advanced → tick **Show features for web developers**.
 3. Safari → Develop → tick **Allow Unsigned Extensions**. This resets every
    time Safari quits — expect to re-tick it.
-4. Safari → Settings → Extensions → enable **Superteam Earn Dark**.
+4. Safari → Settings → Extensions → enable **Superteam Themes**.
 5. Open `superteam.fun/earn` and grant the extension access to the site.
 
 ### What to check
@@ -170,11 +170,11 @@ Simulator is enough for the container app and most of the extension:
 
 ```sh
 xcrun simctl boot 'iPhone 17 Pro'
-# build and run the "Superteam Earn Dark (iOS)" scheme in Xcode
+# build and run the "Superteam Themes (iOS)" scheme in Xcode
 ```
 
 On the simulator or a device: Settings → Apps → Safari → Extensions →
-**Superteam Earn Dark** → on, then allow it on superteam.fun. Or, from Safari,
+**Superteam Themes** → on, then allow it on superteam.fun. Or, from Safari,
 the **AA** button in the address bar → Manage Extensions.
 
 ### Where the extension actually lives on iOS 18+
@@ -191,7 +191,7 @@ Manage Extensions. A reviewer following that sees an unrelated two-item menu,
 concludes the extension does nothing, and rejects. Both are now corrected to
 name the extensions button, with the AA route kept as the iOS 16/17 fallback.
 
-The first-run flow from that button is: tap it, tap **Superteam Earn Dark**
+The first-run flow from that button is: tap it, tap **Superteam Themes**
 (it carries a ⚠️ until permission is granted), then **Always Allow…** →
 **Always Allow on This Website**. Enabling the extension in Settings › Apps ›
 Safari › Extensions is not enough on its own — the page stays light until the
@@ -343,8 +343,8 @@ Register **both**, as type *App IDs* → *App*:
 
 | Description | Bundle ID (explicit) |
 |---|---|
-| Superteam Earn Dark | `com.nekudev.earndark` |
-| Superteam Earn Dark Extension | `com.nekudev.earndark.Extension` |
+| Superteam Themes | `com.nekudev.earndark` |
+| Superteam Themes Extension | `com.nekudev.earndark.Extension` |
 
 Choose **Explicit**, not wildcard. Leave every capability off — the extension
 needs none.
@@ -389,7 +389,7 @@ appstoreconnect.apple.com → **Apps** → **+** → **New App**.
 
 - **Platforms:** tick **macOS** *and* **iOS** — one record serves both, which
   is what the universal project produces.
-- **Name:** Superteam Earn Dark
+- **Name:** Superteam Themes
 - **Primary language:** English (U.S.)
 - **Bundle ID:** `com.nekudev.earndark` (appears once step 2 is done)
 - **SKU:** any private string, e.g. `earndark-safari`
@@ -408,11 +408,11 @@ both platforms:
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 ```
 
-In Xcode, open `safari/xcode/Superteam Earn Dark/Superteam Earn Dark.xcodeproj`.
+In Xcode, open `safari/xcode/Superteam Themes/Superteam Themes.xcodeproj`.
 
-1. Scheme **Superteam Earn Dark (macOS)**, destination **Any Mac** →
+1. Scheme **Superteam Themes (macOS)**, destination **Any Mac** →
    Product › **Archive**.
-2. Scheme **Superteam Earn Dark (iOS)**, destination **Any iOS Device
+2. Scheme **Superteam Themes (iOS)**, destination **Any iOS Device
    (arm64)** → Product › **Archive**.
 
 A simulator destination produces no archive — the Archive menu item stays
@@ -422,8 +422,8 @@ Xcode archives with whatever `xcode-select` points at, so launch the release
 Xcode itself rather than the beta. The equivalent from a shell, per platform:
 
 ```sh
-xcodebuild -project "safari/xcode/Superteam Earn Dark/Superteam Earn Dark.xcodeproj" \
-  -scheme "Superteam Earn Dark (macOS)" -destination "generic/platform=macOS" \
+xcodebuild -project "safari/xcode/Superteam Themes/Superteam Themes.xcodeproj" \
+  -scheme "Superteam Themes (macOS)" -destination "generic/platform=macOS" \
   -archivePath /tmp/EarnDark-macOS.xcarchive archive
 ```
 
@@ -494,7 +494,7 @@ control the moment it goes live.
 
 Two numbers move, and they move in different files:
 
-- **Marketing version** (`1.7.1`) — bump it in **all three** manifests
+- **Marketing version** (`1.8.0`) — bump it in **all three** manifests
   together. `store/build.py` refuses to build on a mismatch, and the Safari
   project reads its own from `manifest.safari.json`.
 - **Build number** — `BUILD_NUMBER` in `safari/build.py`. Apple requires it to

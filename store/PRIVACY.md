@@ -1,8 +1,8 @@
-# Privacy Policy — Superteam Earn Dark
+# Privacy Policy — Superteam Themes
 
 _Last updated: 2026-08-08_
 
-**Superteam Earn Dark does not collect, transmit, or sell any personal data.**
+**Superteam Themes does not collect, transmit, or sell any personal data.**
 
 ## What the extension stores
 All of your settings — dark-mode state, selected theme/preset, custom colors,

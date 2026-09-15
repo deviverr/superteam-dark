@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Safari (macOS + iOS) port of Superteam Earn Dark.
+"""Build the Safari (macOS + iOS) port of Superteam Themes.
 
 Safari is the one target that is not a zip: the App Store takes a native
 app that wraps the extension, so this script stages the shared runtime
@@ -41,7 +41,7 @@ SHELL_FILES = {
     "Script.js": "Script.js",
 }
 
-APP_NAME  = "Superteam Earn Dark"
+APP_NAME  = "Superteam Themes"
 
 # Apple Developer team the four targets are signed with.
 DEVELOPMENT_TEAM = "VSUKBA84LT"
@@ -50,7 +50,7 @@ DEVELOPMENT_TEAM = "VSUKBA84LT"
 # comes from the manifest, but Apple additionally requires the build number to
 # be unique within a marketing version — re-uploading 1.7 after a rejection
 # means raising this, not the manifest.
-BUILD_NUMBER = "8"
+BUILD_NUMBER = "9"
 
 # App Store category. Required for macOS submissions; App Store Connect
 # rejects the upload outright when it is missing.
@@ -294,7 +294,7 @@ def main():
     configure_project(version)
     fix_marketing_icon()
 
-    print(f"\nSuperteam Earn Dark {version} — Safari project at "
+    print(f"\nSuperteam Themes {version} — Safari project at "
           f"{os.path.relpath(PROJECT, ROOT)}")
 
 

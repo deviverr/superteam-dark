@@ -590,7 +590,7 @@ $('reset-colors').addEventListener('click', () => {
 /* ── Factory reset ──────────────────────────────────────────── */
 $('factory-reset').addEventListener('click', async () => {
   const ok = await askConfirm(
-    'Factory reset Superteam Earn Dark?\nThis erases all settings, custom themes, and the wallpaper.',
+    'Factory reset Superteam Themes?\nThis erases all settings, custom themes, and the wallpaper.',
     'Reset');
   if (!ok) return;
   seApi.storage.local.clear(() => {
