@@ -89,8 +89,8 @@ otherwise have to ask about.
 > Extensions › Superteam Themes and switch it on, setting superteam.fun to
 > Allow. Then open https://superteam.fun/earn in Safari and tap the
 > **extensions** button in the address bar — the puzzle-piece icon, to the
-> right of the URL, not the **AA** page settings menu. Choose Superteam Earn
-> Dark, then "Always Allow" → "Always Allow on This Website". The page turns
+> right of the URL, not the **AA** page settings menu. Choose Superteam
+> Themes, then "Always Allow" → "Always Allow on This Website". The page turns
 > dark immediately and the panel opens from that same button.
 >
 > On iOS 16 and 17 the extensions list sits inside the **AA** menu instead;

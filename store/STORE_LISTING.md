@@ -100,18 +100,12 @@ of the Superteam Earn website (superteam.fun/earn).
   3. `03-popup-customize.png` — popup Customize tab over a dimmed page
   4. `04-listing-dracula.png` — a bounty listing under the Dracula preset
   5. `05-wallpaper.png` — grants page with a wallpaper applied
-- [ ] **Small promo tile** — 440×280 PNG (optional but recommended)
-- [ ] **Marquee promo** — 1400×560 PNG (optional)
+- [x] **Small promo tile** — 440×280 PNG → `store/promos/superteam-themes-small-promo-440x280.png`
+- [x] **Marquee promo** — 1400×560 PNG → `store/promos/superteam-themes-marquee-1400x560.png`
 
 ## Pre-submission checklist
-- [x] Automated pass on Chrome 152 against the live site — 89 assertions, 0 failures:
-      7 pages in dark mode, all 8 presets, light-mode non-interference, 390px
-      mobile, SPA per-page overrides, popup dialogs and theme CRUD, wallpaper
-      rendering and URL probing, toolbar interactions
-- [x] Package verified byte-identical to source; 12 files, no dev assets included
-- [ ] Load `dist/chrome/unpacked/` via chrome://extensions → "Load unpacked"
-      and smoke-test on superteam.fun/earn
-- [ ] Push the repo so the privacy-policy URL serves the current file
+- [x] 1.8.1 checked on 25 Dec 2026 in clean Chrome 159 and Firefox 162
+      profiles against the live site; see `SUBMIT_1.8.1.md`
 - [ ] Upload zip, fill fields above, attach the 5 screenshots, submit for review
 
 ## Resolved in 1.7 (was the 1.6 known issue)
