@@ -1013,8 +1013,9 @@ html.se-dark [class*="bg-[#F"]:not([data-slot="carousel-item"] *) {
    arbitrary values instead of palette tokens. The attribute pairs match a
    token at the start of the class list or after a space, so a state variant
    such as hover:text-[#0D1217] is left alone. Hero slides are excluded for
-   the reason given under "Home hero carousel" below. */
-html.se-dark :is([class^="text-[#0"], [class*=" text-[#0"], [class^="text-[#1"], [class*=" text-[#1"], [class^="text-[#2"], [class*=" text-[#2"]):not([data-slot="carousel-item"] *) {
+   the reason given under "Home hero carousel" below, and so is the pale blue
+   sponsor resource tile, which this stylesheet does not repaint. */
+html.se-dark :is([class^="text-[#0"], [class*=" text-[#0"], [class^="text-[#1"], [class*=" text-[#1"], [class^="text-[#2"], [class*=" text-[#2"]):not([data-slot="carousel-item"] *, [class*="bg-[#C5EAFF]" i], [class*="bg-[#C5EAFF]" i] *) {
   color: var(--se-text) !important;
 }
 
@@ -1053,7 +1054,7 @@ html.se-dark [class~="bg-emerald-50"] {
    the profile page's #7E51FF tile measured 2.2:1. */
 html.se-dark .bg-gray-500.text-primary-foreground,
 html.se-dark :is([class*="bg-[#"], [class~="bg-indigo-600"], [class~="bg-gray-500"], [class~="bg-zinc-600"], [class~="bg-zinc-700"], [class~="bg-zinc-800"], [style*="background-color"])[class~="text-white"],
-html.se-dark :is([class*="bg-[#"], [class~="bg-indigo-600"], [class~="bg-gray-500"], [class~="bg-zinc-600"], [class~="bg-zinc-700"], [class~="bg-zinc-800"]) [class~="text-white"] {
+html.se-dark :is([class*="bg-[#"], [class~="bg-indigo-600"], [class~="bg-gray-500"], [class~="bg-zinc-600"], [class~="bg-zinc-700"], [class~="bg-zinc-800"]) [class~="text-white"]:not(.bg-brand-purple, .bg-primary) {
   color: #fff !important;
 }
 
@@ -1087,10 +1088,10 @@ html.se-dark img[src*="/landingsponsor/sponsors/"] {
 }
 
 /* Track icons: dark green line art (and one black PNG) on a faint green tile */
-html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC0017" i]) {
+html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC001" i]) {
   color: color-mix(in srgb, #4bcc00 80%, white) !important;
 }
-html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC0017" i]) img {
+html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC001" i]) img {
   filter: brightness(0) invert(1);
 }
 
@@ -1098,7 +1099,7 @@ html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC0017" i]) img {
    the dark text the site pairs with them. Redefining the variables here
    makes every text rule above resolve to a dark colour inside the fill. */
 html.se-dark :is(
-  [style*="#4BCC00" i], [style*="rgb(75, 204, 0)"],
+  [style*="#4BCC00" i]:not([style*="#4BCC001" i]), [style*="rgb(75, 204, 0)"],
   [style*="#FFD900" i], [style*="rgb(255, 217, 0)"],
   [style*="background-color"][class~="text-black"]
 ) {

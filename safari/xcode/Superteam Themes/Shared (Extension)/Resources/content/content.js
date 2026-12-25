@@ -113,15 +113,17 @@
     // Active pills and featured rows tint the surface with 15% accent, which
     // sits closer to the text than the plain surface does.
     const bgs = [...solid, ...solid.map(b => mix(b, a, 0.15))];
-    const worst = rgb => Math.min(...bgs.map(b => contrast(rgb, b)));
+    const worst = (rgb, on) => Math.min(...on.map(b => contrast(rgb, b)));
     // Lightest surface decides the direction, so one accent works on all.
-    const lightest = bgs.reduce((m, b) => (relLum(b) > relLum(m) ? b : m), bgs[0]);
+    const lightest = solid.reduce((m, b) => (relLum(b) > relLum(m) ? b : m), solid[0]);
     const target = relLum(lightest) > 0.45 ? [0, 0, 0] : [255, 255, 255];
-    let best = a;
-    for (let t = 0; t <= 1.0001; t += 0.05) {
-      best = mix(a, target, t);
-      if (worst(best) >= 4.5) break;
-    }
+    const steps = [];
+    for (let t = 0; t <= 1.0001; t += 0.05) steps.push(mix(a, target, t));
+    // A mid-tone palette may have no step that passes on the tints too. Then
+    // settle for the plain surfaces, and failing that for the best of a bad lot.
+    const best = steps.find(c => worst(c, bgs) >= 4.5)
+      || steps.find(c => worst(c, solid) >= 4.5)
+      || steps.reduce((m, c) => (worst(c, solid) > worst(m, solid) ? c : m), a);
     return toHex(best);
   }
 
