@@ -1086,6 +1086,14 @@ html.se-dark img[src*="/landingsponsor/sponsors/"] {
   filter: invert(1) hue-rotate(180deg);
 }
 
+/* Track icons: dark green line art (and one black PNG) on a faint green tile */
+html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC0017" i]) {
+  color: color-mix(in srgb, #4bcc00 80%, white) !important;
+}
+html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC0017" i]) img {
+  filter: brightness(0) invert(1);
+}
+
 /* Bright fills set inline (prize box, green buttons, sponsor tiles) keep
    the dark text the site pairs with them. Redefining the variables here
    makes every text rule above resolve to a dark colour inside the fill. */

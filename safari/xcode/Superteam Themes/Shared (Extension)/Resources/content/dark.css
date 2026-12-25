@@ -313,6 +313,10 @@ html.se-dark .text-brand-purple {
   color: var(--se-accent-text, var(--se-accent)) !important;
 }
 
+html.se-dark [data-state="active"][class*="data-[state=active]:text-brand-purple"] {
+  color: var(--se-accent-text, var(--se-accent)) !important;
+}
+
 html.se-dark .hover\:text-brand-purple:hover {
   color: var(--se-accent-text, var(--se-accent)) !important;
 }
@@ -325,8 +329,10 @@ html.se-dark .hover\:text-brand-purple:hover {
    CTAs are part of the artwork: the sponsor slide's "Get Started" is white
    text on its own black fill, and the "Sign Up" CTA is #3223A0 on white.
    Both were being repainted --se-text, which is light — so one lost its
-   contrast against black and the other vanished into the white pill. */
-html.se-dark button:not([class*="bg-brand"]):not([class*="bg-indigo"]):not([class*="bg-red"]):not([class*="se-tb"]):not([data-slot="carousel-item"] *),
+   contrast against black and the other vanished into the white pill.
+   .bg-primary is a filled accent button and takes --se-accent-fg below.
+   It is excluded through :where() so the selector's weight is unchanged. */
+html.se-dark button:not(:where(.bg-primary, .bg-gray-500)):not([class*="bg-brand"]):not([class*="bg-indigo"]):not([class*="bg-red"]):not([class*="se-tb"]):not([data-slot="carousel-item"] *),
 html.se-dark [role="button"]:not([class*="se-tb"]):not([data-slot="carousel-item"] *) {
   color: var(--se-text) !important;
 }
@@ -349,12 +355,16 @@ html.se-dark .hover\:bg-accent:hover {
    control, and those carry their own foreground colour chosen against
    that fill — repainting them link-violet produced e.g. violet-on-mint
    at 1.5:1 on the /earn/agents CTA. Plain text links have no bg-* token
-   and are unaffected. */
-html.se-dark a:not([class*="bg-"]):not([class*="text-brand"]):not([class*="text-white"]) {
+   and are unaffected.
+   The :where() exclusions cover the same situation without a bg-* class:
+   anchors filled through an inline style, and hero slides that are one big
+   anchor, whose headline would otherwise inherit the link colour. :where()
+   adds no specificity, so the :hover rule below still wins. */
+html.se-dark a:not(:where([style*="background-color"], [data-slot="carousel-item"] *)):not([class*="bg-"]):not([class*="text-brand"]):not([class*="text-white"]) {
   color: var(--se-link) !important;
 }
 
-html.se-dark a:hover:not([class*="bg-"]):not([class*="text-brand"]) {
+html.se-dark a:hover:not(:where([style*="background-color"], [data-slot="carousel-item"] *)):not([class*="bg-"]):not([class*="text-brand"]) {
   color: var(--se-accent-text, var(--se-accent)) !important;
 }
 
@@ -394,8 +404,11 @@ html.se-dark [class~="bg-purple-50"] {
   background-color: color-mix(in srgb, var(--se-accent) 8%, transparent) !important;
 }
 
-html.se-dark [class~="text-indigo-600"] {
-  color: color-mix(in srgb, var(--se-accent) 80%, white) !important;
+/* --se-accent-text, not a fixed mix with white: the default accent mixed
+   20% toward white still measured only ~3:1 on the panel colour. */
+html.se-dark [class~="text-indigo-600"],
+html.se-dark [class~="text-indigo-500"] {
+  color: var(--se-accent-text, var(--se-accent)) !important;
 }
 
 html.se-dark [class~="border-indigo-300"],
@@ -868,7 +881,7 @@ html.se-dark .bg-popover          { background-color: var(--se-bg2) !important; 
 html.se-dark .bg-secondary        { background-color: var(--se-bg2) !important; }
 html.se-dark .bg-muted            { background-color: var(--se-bg3) !important; }
 html.se-dark .bg-accent           { background-color: var(--se-bg3) !important; }
-html.se-dark .bg-primary          { background-color: var(--se-accent) !important; }
+html.se-dark .bg-primary          { background-color: var(--se-accent) !important; color: var(--se-accent-fg, #fff) !important; }
 html.se-dark .bg-destructive      { background-color: var(--se-danger) !important; }
 
 html.se-dark .text-foreground         { color: var(--se-text) !important; }
@@ -947,6 +960,14 @@ html.se-dark [class*="listing-description"] {
   color: var(--se-text) !important;
 }
 
+/* The module gives bold and underlined text their own fixed colours */
+html.se-dark [class*="listing-description"] :is(strong, b):not(a *) {
+  color: var(--se-text) !important;
+}
+html.se-dark [class*="listing-description"] u {
+  color: var(--se-accent-text, var(--se-accent)) !important;
+}
+
 html.se-dark .heading-node {
   color: var(--se-text) !important;
 }
@@ -987,6 +1008,105 @@ html.se-dark [class*="bg-[#F"]:not([data-slot="carousel-item"] *) {
   background-color: var(--se-bg2) !important;
 }
 
+/* ── Hard-coded hex utilities ─────────────────────────────────
+   Newer Earn pages (hackathons, sponsor landing) write colours as
+   arbitrary values instead of palette tokens. The attribute pairs match a
+   token at the start of the class list or after a space, so a state variant
+   such as hover:text-[#0D1217] is left alone. Hero slides are excluded for
+   the reason given under "Home hero carousel" below. */
+html.se-dark :is([class^="text-[#0"], [class*=" text-[#0"], [class^="text-[#1"], [class*=" text-[#1"], [class^="text-[#2"], [class*=" text-[#2"]):not([data-slot="carousel-item"] *) {
+  color: var(--se-text) !important;
+}
+
+html.se-dark :is([class*="text-[#334155]" i], [class*="text-[#45556C]" i], [class*="text-[#475569]" i], [class*="text-[#626262]" i], [class*="text-[#64748B]" i], [class*="text-[#64768B]" i], [class*="text-[#717171]" i], [class*="text-[#777777]" i], [class*="text-[#838281]" i]):not([data-slot="carousel-item"] *) {
+  color: var(--se-text-muted) !important;
+}
+
+html.se-dark :is([class*="border-[#EFF2F5]" i], [class*="border-[#E2E8F0]" i], [class*="border-[#CBD5E1]" i], [class~="border-slate-50"]):not([data-slot="carousel-item"] *) {
+  border-color: var(--se-border) !important;
+}
+
+/* Hairline rules drawn as filled spans */
+html.se-dark [class*="bg-[#CBD5E1]" i]:not([data-slot="carousel-item"] *),
+html.se-dark [class~="bg-gray-300"],
+html.se-dark [class~="bg-slate-300"] {
+  background-color: var(--se-border) !important;
+}
+
+html.se-dark :is([class~="bg-white/80"], [class~="bg-white/85"]):not([data-slot="carousel-item"] *) {
+  background-color: color-mix(in srgb, var(--se-bg3) 80%, transparent) !important;
+}
+
+/* Pastel section panels: keep the hue as a faint tint over the panel */
+html.se-dark :is([class~="bg-violet-50"], [class~="bg-violet-50/60"]) {
+  background-color: color-mix(in srgb, #8b5cf6 12%, var(--se-bg2)) !important;
+}
+html.se-dark [class~="bg-sky-50"] {
+  background-color: color-mix(in srgb, #0ea5e9 12%, var(--se-bg2)) !important;
+}
+html.se-dark [class~="bg-emerald-50"] {
+  background-color: color-mix(in srgb, #10b981 12%, var(--se-bg2)) !important;
+}
+
+/* White text on a fill this stylesheet does not repaint stays plain white.
+   The theme's own text colour can be too dim there: One Dark's #abb2bf on
+   the profile page's #7E51FF tile measured 2.2:1. */
+html.se-dark .bg-gray-500.text-primary-foreground,
+html.se-dark :is([class*="bg-[#"], [class~="bg-indigo-600"], [class~="bg-gray-500"], [class~="bg-zinc-600"], [class~="bg-zinc-700"], [class~="bg-zinc-800"], [style*="background-color"])[class~="text-white"],
+html.se-dark :is([class*="bg-[#"], [class~="bg-indigo-600"], [class~="bg-gray-500"], [class~="bg-zinc-600"], [class~="bg-zinc-700"], [class~="bg-zinc-800"]) [class~="text-white"] {
+  color: #fff !important;
+}
+
+html.se-dark [class~="text-green-600"] {
+  color: color-mix(in srgb, #22c55e 80%, white) !important;
+}
+
+/* ── Hackathon promos and pages ───────────────────────────────
+   These set an off-white surface and its grid lines through inline styles,
+   which the server sends as hex and the client re-renders as rgb(), so both
+   spellings are matched. */
+html.se-dark :is([style*="#FBF9F7" i], [style*="251, 249, 247"]):not([data-slot="carousel-item"] *) {
+  background-color: var(--se-bg2) !important;
+}
+
+html.se-dark :is([style*="#F1EEEA" i], [style*="241, 238, 234"]):not([data-slot="carousel-item"] *) {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--se-border) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--se-border) 45%, transparent) 1px, transparent 1px) !important;
+}
+
+html.se-dark [class~="bg-[#0D1217]"][aria-hidden="true"] {
+  background-color: var(--se-text) !important;
+}
+
+/* Black partner wordmarks, inverted the same way as the Earn logo. The
+   round "-mark" icons are full colour and stay as they are. */
+html.se-dark img[src*="/assets/hackathon/"][src$=".svg"]:not([src*="-mark"]):not([data-slot="carousel-item"] *),
+html.se-dark img[src*="/landingsponsor/sponsors/"] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Track icons: dark green line art (and one black PNG) on a faint green tile */
+html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC0017" i]) {
+  color: color-mix(in srgb, #4bcc00 80%, white) !important;
+}
+html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC0017" i]) img {
+  filter: brightness(0) invert(1);
+}
+
+/* Bright fills set inline (prize box, green buttons, sponsor tiles) keep
+   the dark text the site pairs with them. Redefining the variables here
+   makes every text rule above resolve to a dark colour inside the fill. */
+html.se-dark :is(
+  [style*="#4BCC00" i], [style*="rgb(75, 204, 0)"],
+  [style*="#FFD900" i], [style*="rgb(255, 217, 0)"],
+  [style*="background-color"][class~="text-black"]
+) {
+  --se-text: #0d1217;
+  --se-text-muted: #334155;
+  color: #0d1217 !important;
+}
+
 /* ── Logo handling ───────────────────────────────────────────── */
 /* The Earn wordmark SVG is a dark mark and disappears on a dark
    background. A hue-preserving invert keeps it legible everywhere
@@ -1020,7 +1140,7 @@ html.se-dark img[src*="solana-powered"] {
 
 /* ── Violet / FEATURED badge ────────────────────────────────── */
 html.se-dark [class~="text-violet-600"] {
-  color: color-mix(in srgb, var(--se-accent) 85%, white) !important;
+  color: var(--se-accent-text, var(--se-accent)) !important;
 }
 
 html.se-dark [class~="bg-violet-600"] {
