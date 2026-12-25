@@ -108,8 +108,11 @@
   // preserved wherever it is already legible.
   function accentText(accent, surfaces) {
     const a = parseHex(accent);
-    const bgs = surfaces.map(parseHex).filter(Boolean);
-    if (!a || !bgs.length) return null;
+    const solid = surfaces.map(parseHex).filter(Boolean);
+    if (!a || !solid.length) return null;
+    // Active pills and featured rows tint the surface with 15% accent, which
+    // sits closer to the text than the plain surface does.
+    const bgs = [...solid, ...solid.map(b => mix(b, a, 0.15))];
     const worst = rgb => Math.min(...bgs.map(b => contrast(rgb, b)));
     // Lightest surface decides the direction, so one accent works on all.
     const lightest = bgs.reduce((m, b) => (relLum(b) > relLum(m) ? b : m), bgs[0]);
@@ -270,6 +273,12 @@
   /* ── Per-page group detection ────────────────────────────────── */
   function getPageGroup() {
     const p = window.location.pathname;
+    // The Bounties and Projects links open one shared page that differs only
+    // by its query. Keep in sync with popup.js getPageGroupFromUrl().
+    if (/\/all\/?$/.test(p)) {
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      if (tab === 'bounties' || tab === 'projects') return tab;
+    }
     if (p.includes('/bounties'))    return 'bounties';
     if (p.includes('/projects'))    return 'projects';
     if (p.includes('/grants'))      return 'grants';
@@ -735,19 +744,20 @@
      Earn is a client-side-routed SPA, so a path change fires no
      navigation event we can hook. Section-hiding is configurable
      per page group, which means the cached `state` built for the
-     previous group is wrong the moment the path changes — reapplying
+     previous group is wrong the moment the URL changes — reapplying
      it would both miss the new page's overrides AND leave the old
-     page's hidden nav/sidebar in place. So watch the pathname and
+     page's hidden nav/sidebar in place. So watch the path and query and
      rebuild state from storage (which re-reads getPageGroup()) when
      it moves; otherwise just re-mount and re-apply cheaply. */
   let navTimer = null;
-  let lastPath = window.location.pathname;
+  const currentPath = () => window.location.pathname + window.location.search;
+  let lastPath = currentPath();
   const observer = new MutationObserver(() => {
     clearTimeout(navTimer);
     navTimer = setTimeout(() => {
       mountToolbar();
-      if (window.location.pathname !== lastPath) {
-        lastPath = window.location.pathname;
+      if (currentPath() !== lastPath) {
+        lastPath = currentPath();
         loadAndApply();
       } else {
         applySectionClasses();

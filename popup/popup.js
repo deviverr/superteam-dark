@@ -616,7 +616,11 @@ $('time-end').addEventListener('change', e => {
 
 function getPageGroupFromUrl(url) {
   try {
-    const path = new URL(url).pathname;
+    const { pathname: path, searchParams } = new URL(url);
+    if (/\/all\/?$/.test(path)) {
+      const tab = searchParams.get('tab');
+      if (tab === 'bounties' || tab === 'projects') return tab;
+    }
     if (path.includes('/bounties'))    return 'bounties';
     if (path.includes('/projects'))    return 'projects';
     if (path.includes('/grants'))      return 'grants';
