@@ -19,7 +19,7 @@ Usage:  python store/build.py [chrome|firefox|all]   (default: all)
 Output: dist/chrome/superteam-themes-<version>.zip
         dist/firefox/superteam-themes-firefox-<version>.zip
 """
-import json, os, shutil, sys, zipfile
+import json, os, re, shutil, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -58,8 +58,12 @@ def check_versions():
         if os.path.exists(path):
             with open(path) as f:
                 versions[target] = json.load(f)["version"]
+    # The Settings tab prints the version as plain text.
+    with open(os.path.join(ROOT, "popup/popup.html"), encoding="utf-8") as f:
+        shown = re.search(r"Superteam Themes v([\d.]+)", f.read())
+    versions["popup.html"] = shown.group(1) if shown else None
     if len(set(versions.values())) > 1:
-        raise SystemExit(f"Version mismatch between manifests: {versions}")
+        raise SystemExit(f"Version mismatch: {versions}")
     return next(iter(versions.values()))
 
 

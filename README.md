@@ -9,13 +9,13 @@ custom themes, per-element colors, wallpaper, font size, and section hiding.
 One source tree, three packages. The code is identical; only the manifest and
 a small API shim differ.
 
-| Browser | Manifest | Background | Package | Status |
+| Browser | Manifest | Background | Package | Status (25 Dec 2026) |
 |---|---|---|---|---|
-| Chrome / Edge / Brave | `manifest.json` | MV3 service worker | zip | published; next v1.8.0 |
-| Firefox (desktop 140+) | `manifest.firefox.json` | MV3 event page | zip | published; next v1.8.0 |
-| Firefox for Android (142+) | `manifest.firefox.json` | MV3 event page | zip | published; next v1.8.0 |
-| Safari (macOS 13.3+) | `manifest.safari.json` | MV3 service worker | Xcode app | published; next v1.8.0 |
-| Safari (iOS/iPadOS 16.4+) | `manifest.safari.json` | MV3 service worker | Xcode app | published; next v1.8.0 |
+| Chrome / Edge / Brave | `manifest.json` | MV3 service worker | zip | 1.7 live; 1.8.1 ready to submit |
+| Firefox (desktop 140+) | `manifest.firefox.json` | MV3 event page | zip | 1.8.0 live; 1.8.1 ready to submit |
+| Firefox for Android (142+) | `manifest.firefox.json` | MV3 event page | zip | 1.8.0 live; 1.8.1 ready to submit |
+| Safari (macOS 13.3+) | `manifest.safari.json` | MV3 service worker | Xcode app | 1.7.1 live; 1.8.1 ready to submit |
+| Safari (iOS/iPadOS 16.4+) | `manifest.safari.json` | MV3 service worker | Xcode app | 1.7.1 live; 1.8.1 ready to submit |
 
 Safari is the one target Apple does not take as a zip — it ships as a native
 app wrapping the extension, built from `safari/`. Both Apple platforms come
@@ -46,9 +46,9 @@ python store/build.py chrome
 python3 safari/build.py          # stage + generate/sync the Xcode project
 ```
 
-The zip build refuses to run if the manifests disagree on `version` — all
-three are checked, Safari's included, even though it is not itself a zip
-target.
+The zip build refuses to run if the manifests or the version shown in the
+popup disagree — all three manifests are checked, Safari's included, even
+though it is not itself a zip target.
 
 ## Docs
 

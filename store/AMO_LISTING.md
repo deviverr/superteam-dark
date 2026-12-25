@@ -3,7 +3,7 @@
 Everything needed to publish on AMO, ready to paste. Submit at
 https://addons.mozilla.org/developers/addon/submit/distribution
 
-Package: `dist/firefox/superteam-themes-firefox-1.8.0.zip`
+Package: `dist/firefox/superteam-themes-firefox-1.8.1.zip`
 Validator: `npx web-ext lint --source-dir dist/firefox/unpacked` — **0 errors,
 0 warnings, 0 notices**.
 
@@ -200,7 +200,7 @@ below it. If Mozilla ever makes the key optional, both can drop to 128.0.
 
 ## Submission checklist
 
-- [x] `python store/build.py firefox` → `dist/firefox/superteam-themes-firefox-1.8.0.zip`
+- [x] `python store/build.py firefox` → `dist/firefox/superteam-themes-firefox-1.8.1.zip`
 - [x] `npx web-ext lint --source-dir dist/firefox/unpacked` → 0 / 0 / 0
 - [x] Manifest version matches across all manifests (the build enforces it)
 - [x] Data collection declared as `none` in the manifest

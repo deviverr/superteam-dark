@@ -494,10 +494,12 @@ control the moment it goes live.
 
 Two numbers move, and they move in different files:
 
-- **Marketing version** (`1.8.0`) — bump it in **all three** manifests
-  together. `store/build.py` refuses to build on a mismatch, and the Safari
-  project reads its own from `manifest.safari.json`.
-- **Build number** — `BUILD_NUMBER` in `safari/build.py`. Apple requires it to
+- **Marketing version** (`1.8.1`) — bump it in **all three** manifests
+  together, plus the version line in `popup/popup.html`. `store/build.py`
+  refuses to build on a mismatch, and the Safari project reads its own from
+  `manifest.safari.json`.
+- **Build number** — `BUILD_NUMBER` in `safari/build.py`, and the same value
+  in `codemagic.yaml` and `.github/workflows/safari-archive.yml`. Apple requires it to
   be unique within a marketing version, so raise it for every upload,
   including a re-upload after a rejected build. It never appears in the
   manifests.

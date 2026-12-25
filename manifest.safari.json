@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Superteam Themes",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Themes for Superteam Earn with dark mode, 8 presets, custom palettes, wallpapers, and font scaling.",
   "browser_specific_settings": {
     "safari": {
