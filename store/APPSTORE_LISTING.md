@@ -58,10 +58,10 @@ extension, so open with:
 ## App Privacy
 Answer: **Data Not Collected** — every category, both platforms.
 
-This must match `store/PRIVACY.md`. The extension has no network code and no
+This must match `store/PRIVACY.md`. The extension sends nothing and has no
 analytics; every setting lives in `storage.local` on the device. The only
-remote resource that can ever load is a wallpaper image whose URL the user
-typed into the popup themselves, and Safari fetches that directly.
+images it loads are a wallpaper whose URL the user typed into the popup, and
+pictures the page already shows, re-read to tell dark logos from light ones.
 
 There is no account, no sign-in, and no tracking, so **App Tracking
 Transparency does not apply.**
@@ -105,7 +105,8 @@ otherwise have to ask about.
 > Apple requires be delivered inside an app. The app screen explains what the
 > extension does and how to enable it on the platform the user is on.
 >
-> **No data collection.** No network requests are made by the extension. All
+> **No data collection.** The extension sends nothing. It re-reads images the
+> page already shows, only to tell dark logos from light ones. All
 > settings are stored with storage.local. Host access is restricted to
 > `superteam.fun/earn*`, which is visible in the manifest.
 >

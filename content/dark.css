@@ -1062,47 +1062,17 @@ html.se-dark [class~="text-green-600"] {
   color: color-mix(in srgb, #22c55e 80%, white) !important;
 }
 
-/* ── Hackathon promos and pages ───────────────────────────────
-   These set an off-white surface and its grid lines through inline styles,
-   which the server sends as hex and the client re-renders as rgb(), so both
-   spellings are matched. */
-html.se-dark :is([style*="#FBF9F7" i], [style*="251, 249, 247"]):not([data-slot="carousel-item"] *) {
-  background-color: var(--se-bg2) !important;
-}
+/* Hackathon promos and pages carry their own colours and change often, so
+   they have no rules here: content/adapt.js corrects them as rendered. */
 
-html.se-dark :is([style*="#F1EEEA" i], [style*="241, 238, 234"]):not([data-slot="carousel-item"] *) {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--se-border) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--se-border) 45%, transparent) 1px, transparent 1px) !important;
-}
-
-html.se-dark [class~="bg-[#0D1217]"][aria-hidden="true"] {
-  background-color: var(--se-text) !important;
-}
-
-/* Black partner wordmarks, inverted the same way as the Earn logo. The
-   round "-mark" icons are full colour and stay as they are. */
-html.se-dark img[src*="/assets/hackathon/"][src$=".svg"]:not([src*="-mark"]):not([data-slot="carousel-item"] *),
+/* Black partner wordmarks on the sponsor page, inverted like the Earn logo */
 html.se-dark img[src*="/landingsponsor/sponsors/"] {
   filter: invert(1) hue-rotate(180deg);
 }
 
-/* Track icons: dark green line art (and one black PNG) on a faint green tile */
-html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC001" i]) {
-  color: color-mix(in srgb, #4bcc00 80%, white) !important;
-}
-html.se-dark :is([style*="rgba(75, 204, 0, 0.09"], [style*="#4BCC001" i]) img {
-  filter: brightness(0) invert(1);
-}
-
-/* Bright fills set inline (prize box, green buttons, sponsor tiles) keep
-   the dark text the site pairs with them. Redefining the variables here
-   makes every text rule above resolve to a dark colour inside the fill. */
-html.se-dark :is(
-  [style*="#4BCC00" i]:not([style*="#4BCC001" i]), [style*="rgb(75, 204, 0)"],
-  [style*="#FFD900" i], [style*="rgb(255, 217, 0)"],
-  [style*="background-color"][class~="text-black"]
-) {
+/* Fills set inline with black text on them keep dark text. Redefining the
+   variables makes every text rule above resolve to a dark colour inside. */
+html.se-dark [style*="background-color"][class~="text-black"] {
   --se-text: #0d1217;
   --se-text-muted: #334155;
   color: #0d1217 !important;
@@ -1515,4 +1485,26 @@ html.se-dark [data-slot="carousel-item"] {
     top: max(12px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));
   }
+}
+
+/* ── Automatic adaptation ─────────────────────────────────────
+   content/adapt.js marks an element with the properties it corrects and puts
+   the values in --se-a-* variables. :not(#_) adds an id's worth of
+   specificity, so these win over every rule above. */
+html.se-dark [data-se-adapt~="fg"]:not(#_) { color: var(--se-a-fg) !important; }
+html.se-dark [data-se-adapt~="bg"]:not(#_) { background-color: var(--se-a-bg) !important; }
+html.se-dark [data-se-adapt~="bi"]:not(#_) { background-image: var(--se-a-bi) !important; }
+html.se-dark [data-se-adapt~="fl"]:not(#_) { filter: var(--se-a-fl) !important; }
+html.se-dark [data-se-adapt~="bt"]:not(#_) { border-top-color: var(--se-a-bt) !important; }
+html.se-dark [data-se-adapt~="br"]:not(#_) { border-right-color: var(--se-a-br) !important; }
+html.se-dark [data-se-adapt~="bb"]:not(#_) { border-bottom-color: var(--se-a-bb) !important; }
+html.se-dark [data-se-adapt~="bl"]:not(#_) { border-left-color: var(--se-a-bl) !important; }
+html.se-dark [data-se-adapt~="pl"]:not(#_) { background-color: var(--se-a-pl) !important; box-shadow: 0 0 0 4px var(--se-a-pl) !important; border-radius: 2px !important; }
+html.se-dark [data-se-adapt~="fi"]:not(#_) { fill: var(--se-a-fi) !important; }
+html.se-dark [data-se-adapt~="st"]:not(#_) { stroke: var(--se-a-st) !important; }
+
+/* On only while adapt.js measures, within one task: a transition would report
+   the colour it starts from. */
+[data-se-measure], [data-se-measure] *, [data-se-measure] *::before, [data-se-measure] *::after {
+  transition: none !important;
 }

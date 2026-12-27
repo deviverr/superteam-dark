@@ -60,7 +60,7 @@ Hide the nav bar, sidebar, banners, or footer — globally, or with per-page-typ
 overrides (bounties, grants, profiles, and more).
 
 ★ PRIVATE BY DESIGN
-No accounts, no tracking, no analytics, no network calls. Every setting is stored
+No accounts, no tracking, no analytics, nothing sent anywhere. Every setting is stored
 locally on your device. The extension runs only on Superteam Earn pages.
 
 Built with care for the Superteam community.

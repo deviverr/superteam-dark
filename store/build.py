@@ -29,7 +29,7 @@ SHARED = [
     "assets/solana-dark-logo.svg", "assets/superteam-themes-mark.png",
     "shared/browser-compat.js",
     "background/service-worker.js",
-    "content/content.js", "content/dark.css",
+    "content/content.js", "content/adapt.js", "content/dark.css",
     "popup/popup.html", "popup/popup.css", "popup/popup.js",
 ]
 

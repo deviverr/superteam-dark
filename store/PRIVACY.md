@@ -1,6 +1,6 @@
 # Privacy Policy — Superteam Themes
 
-_Last updated: 2026-08-08_
+_Last updated: 2026-12-27_
 
 **Superteam Themes does not collect, transmit, or sell any personal data.**
 
@@ -30,8 +30,11 @@ On Firefox this is declared in the manifest as
 no data, which is what the sections above describe in words.
 
 ## Network
-The extension makes **no network requests**. If you set a wallpaper via a
-URL, your browser loads that image directly from the URL you provide — the
+The extension **sends nothing** and contacts no server of its own. To tell a
+dark logo from a light one it reads pictures the page already shows, from the
+same address and without cookies. Your browser normally answers from its
+cache; otherwise it loads the picture again. The result is used on the page and
+then discarded. If you set a wallpaper via a URL, your browser loads that image directly from the URL you provide — the
 extension does not proxy or record it.
 
 ## Third parties
