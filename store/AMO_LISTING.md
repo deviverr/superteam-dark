@@ -3,7 +3,7 @@
 Everything needed to publish on AMO, ready to paste. Submit at
 https://addons.mozilla.org/developers/addon/submit/distribution
 
-Package: `dist/firefox/superteam-themes-firefox-1.8.1.zip`
+Package: `dist/firefox/superteam-themes-firefox-1.9.0.zip`
 Validator: `npx web-ext lint --source-dir dist/firefox/unpacked` — **0 errors,
 0 warnings, 0 notices**.
 
@@ -77,7 +77,7 @@ full-screen with touch-sized controls, and the in-page theme button sits in
 Earn's own mobile top bar. On Android, reach the panel from ⋮ → Extensions.
 
 ★ PRIVATE BY DESIGN
-No accounts, no tracking, no analytics, no network calls. Every setting is
+No accounts, no tracking, no analytics, nothing sent anywhere. Every setting is
 stored locally on your device. The extension runs only on Superteam Earn pages.
 
 Built with care for the Superteam community.
@@ -164,10 +164,13 @@ Source is shipped as-is — no bundler, minifier, or transpiler. The files in th
 uploaded package are the complete, readable source; there is no build step to
 reproduce. (store/build.py only copies these files into a zip.)
 
-The add-on makes no network requests of its own. Every setting is stored via
-storage.local and never leaves the device. The only remote resource that can
-ever load is a wallpaper image whose URL the user typed into the popup
-themselves, which the browser fetches directly.
+The add-on transmits nothing. Every setting is stored via storage.local and
+never leaves the device. Two kinds of image can load because of it:
+- a wallpaper whose URL the user typed into the popup;
+- images the page already shows. content/adapt.js loads them again from the
+  same URL (crossOrigin "anonymous", normally answered from cache), draws them
+  on a 32x32 canvas and measures how dark they are, so that a black logo can
+  be inverted on a dark theme. The pixels are not stored or sent.
 
 shared/browser-compat.js exists so one source tree runs on Firefox and Chrome.
 Firefox's chrome.* alias is callback-only, while this code — shared with the
@@ -200,7 +203,7 @@ below it. If Mozilla ever makes the key optional, both can drop to 128.0.
 
 ## Submission checklist
 
-- [x] `python store/build.py firefox` → `dist/firefox/superteam-themes-firefox-1.8.1.zip`
+- [x] `python store/build.py firefox` → `dist/firefox/superteam-themes-firefox-1.9.0.zip`
 - [x] `npx web-ext lint --source-dir dist/firefox/unpacked` → 0 / 0 / 0
 - [x] Manifest version matches across all manifests (the build enforces it)
 - [x] Data collection declared as `none` in the manifest

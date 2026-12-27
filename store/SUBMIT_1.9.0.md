@@ -1,12 +1,13 @@
-# Submitting 1.8.1
+# Submitting 1.9.0
 
-| Store | Live on 25 Dec 2026 | File to upload |
+| Store | Live on 27 Dec 2026 | File to upload |
 |---|---|---|
-| Chrome Web Store | 1.7, as "Superteam Earn Dark" | `superteam-themes-1.8.1.zip` |
-| addons.mozilla.org | 1.8.0 | `superteam-themes-firefox-1.8.1.zip` |
-| App Store (macOS, iOS) | 1.7.1, as "Superteam Earn Dark" | archive the Xcode project, build 10 |
+| Chrome Web Store | 1.7, as "Superteam Earn Dark" | `superteam-themes-1.9.0.zip` |
+| addons.mozilla.org | 1.8.0 | `superteam-themes-firefox-1.9.0.zip` |
+| App Store (macOS, iOS) | 1.7.1, as "Superteam Earn Dark" | archive the Xcode project, build 11 |
 
-Both zips are attached to the GitHub release.
+Both zips are attached to the GitHub release. 1.9.0 includes everything from
+1.8.1, which was never submitted, so skip that one.
 
 ## What's new
 
@@ -17,17 +18,21 @@ Chrome and Apple users come from 1.7, so their text also covers the rename.
 ```
 Superteam Earn Dark is now Superteam Themes. Your settings and saved themes stay.
 
+- New hackathon pages adapt to your theme on their own: pale panels, unreadable text and dark logos are corrected, and banner artwork keeps its original look.
 - Updated for the current Earn site: hackathon pages and cards, the sponsor page, grant descriptions and the leaderboard are readable in all 8 themes.
 - Accent-coloured labels have better contrast, including in AMOLED.
 - Section hiding set for bounties or projects works on the new Bounties and Projects tabs.
+- The toolbar no longer redraws itself in the background.
 ```
 
 **Firefox**
 
 ```
+- New hackathon pages adapt to your theme on their own: pale panels, unreadable text and dark logos are corrected, and banner artwork keeps its original look.
 - Updated for the current Earn site: hackathon pages and cards, the sponsor page, grant descriptions and the leaderboard are readable in all 8 themes.
 - Accent-coloured labels have better contrast, including in AMOLED.
 - Section hiding set for bounties or projects works on the new Bounties and Projects tabs.
+- The toolbar no longer redraws itself in the background.
 ```
 
 ## Steps
@@ -46,7 +51,7 @@ Superteam Earn Dark is now Superteam Themes. Your settings and saved themes stay
 **App Store** (`APPSTORE_LISTING.md`, `SAFARI.md`)
 1. In Xcode, archive "Superteam Themes (macOS)" and "Superteam Themes (iOS)"
    with your team selected, then upload both.
-2. Create version 1.8.1, change the app name and paste the text above.
+2. Create version 1.9.0, change the app name and paste the text above.
 3. The App Store screenshots need new captures: the live ones show the old name.
 
 ## What was tested
@@ -54,8 +59,9 @@ Superteam Earn Dark is now Superteam Themes. Your settings and saved themes stay
 - Chrome 159 and Firefox 162, clean profiles, signed out, on the live site:
   toolbar, theme menu, popup, saved themes, font size, section hiding,
   per-page overrides, wallpaper, time mode, reload and factory reset.
-- Text contrast in all 8 themes on the main page types. Some logo-coloured
-  labels on the sponsor page keep the site's own low contrast.
+- Automatic adaptation: a made-up hackathon page with colours the extension
+  has no rules for, in all 8 themes and both browsers; 11 real hackathon pages
+  in Chrome; Long Tail, Scribes and the sponsor page in Firefox.
+- Text contrast on nine page types in Chrome, all 8 themes.
 - `web-ext lint`: 0 errors, 0 warnings, 0 notices.
-- The macOS and iOS apps compile with Xcode 27.0. They were not run in Safari.
-- Pages behind a login were not tested.
+- Not tested: running in Safari, Firefox for Android, pages behind a login.

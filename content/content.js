@@ -551,8 +551,12 @@
 
   function refreshCustomThemesMenu() {
     document.querySelectorAll('.se-tb-menu-custom-grid').forEach(grid => {
-      grid.innerHTML = '';
       const themes = state.custom.savedThemes || [];
+      // Same reason as the glyph in updateToolbar(): rebuild only on change.
+      const key = JSON.stringify(themes);
+      if (grid.dataset.themes === key) return;
+      grid.dataset.themes = key;
+      grid.innerHTML = '';
       const label = grid.previousElementSibling;
       if (label && label.classList.contains('se-tb-menu-label')) {
         label.style.display = themes.length ? '' : 'none';
@@ -602,8 +606,12 @@
     document.querySelectorAll('.se-toolbar').forEach(cluster => {
       cluster.classList.toggle('se-on', on);
       const toggleBtn = cluster.querySelector('.se-tb-toggle');
-      const glyph = toggleBtn && svgNode(on ? MOON_ICON : SUN_ICON);
-      if (glyph) toggleBtn.replaceChildren(glyph);
+      // Only when it changes: replacing it every time would trigger the page
+      // observer below, which calls this again, four times a second for good.
+      const shown = on ? 'moon' : 'sun';
+      if (!toggleBtn || toggleBtn.dataset.glyph === shown) return;
+      const glyph = svgNode(on ? MOON_ICON : SUN_ICON);
+      if (glyph) { toggleBtn.replaceChildren(glyph); toggleBtn.dataset.glyph = shown; }
     });
     refreshCustomThemesMenu();
     // Falls back to DEFAULT_BG so the preset actually in effect on a

@@ -519,7 +519,7 @@ All three are already answered in the review notes in
   per-platform steps rather than the converter's one-line placeholder. A bare
   "turn this on in Settings" screen is the usual 4.2 rejection here.
 - **No data leaves the device.** Every setting lives in `storage.local`; there
-  is no network code and no analytics. App Privacy must say **Data Not
+  is no code that sends data and no analytics. App Privacy must say **Data Not
   Collected**, matching `store/PRIVACY.md`.
 - **Host access is limited** to `superteam.fun/earn*`, which a reviewer can
   verify in the manifest.
