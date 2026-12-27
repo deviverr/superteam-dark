@@ -981,101 +981,13 @@ html.se-dark .list-node li {
   color: var(--se-text) !important;
 }
 
-/* ── Arbitrary Tailwind values — profile tags ───────────────── */
-/* bg-[#EFF1F5]: Superteam light lavender tag background */
-html.se-dark [class~="bg-[#EFF1F5]"] {
-  background-color: var(--se-bg3) !important;
-  color: var(--se-text-muted) !important;
-}
-
-/* text-[#64739C]: Superteam medium slate-blue tag text */
-html.se-dark [class~="text-[#64739C]"] {
-  color: var(--se-text-muted) !important;
-}
-
-/* Catch other arbitrary light bg hex values (#E__, #F__) — genuinely
-   needs substring matching since the exact hex is unknown ahead of time.
-   Substring matching cannot tell a near-white chip (#EFF1F5, #F4F4FE) from
-   a saturated brand colour that merely starts with the same nibble
-   (#E11D48, #F97316), so hero/ad slide artwork — which supplies its own
-   palette and its own foreground colours — is excluded. Everything there
-   is drawn to sit on the slide, not on the page surface. */
-html.se-dark [class*="bg-[#E"]:not([data-slot="carousel-item"] *) {
-  background-color: var(--se-bg3) !important;
-}
-
-html.se-dark [class*="bg-[#F"]:not([data-slot="carousel-item"] *) {
-  background-color: var(--se-bg2) !important;
-}
-
-/* ── Hard-coded hex utilities ─────────────────────────────────
-   Newer Earn pages (hackathons, sponsor landing) write colours as
-   arbitrary values instead of palette tokens. The attribute pairs match a
-   token at the start of the class list or after a space, so a state variant
-   such as hover:text-[#0D1217] is left alone. Hero slides are excluded for
-   the reason given under "Home hero carousel" below, and so is the pale blue
-   sponsor resource tile, which this stylesheet does not repaint. */
-html.se-dark :is([class^="text-[#0"], [class*=" text-[#0"], [class^="text-[#1"], [class*=" text-[#1"], [class^="text-[#2"], [class*=" text-[#2"]):not([data-slot="carousel-item"] *, [class*="bg-[#C5EAFF]" i], [class*="bg-[#C5EAFF]" i] *) {
-  color: var(--se-text) !important;
-}
-
-html.se-dark :is([class*="text-[#334155]" i], [class*="text-[#45556C]" i], [class*="text-[#475569]" i], [class*="text-[#626262]" i], [class*="text-[#64748B]" i], [class*="text-[#64768B]" i], [class*="text-[#717171]" i], [class*="text-[#777777]" i], [class*="text-[#838281]" i]):not([data-slot="carousel-item"] *) {
-  color: var(--se-text-muted) !important;
-}
-
-html.se-dark :is([class*="border-[#EFF2F5]" i], [class*="border-[#E2E8F0]" i], [class*="border-[#CBD5E1]" i], [class~="border-slate-50"]):not([data-slot="carousel-item"] *) {
-  border-color: var(--se-border) !important;
-}
-
-/* Hairline rules drawn as filled spans */
-html.se-dark [class*="bg-[#CBD5E1]" i]:not([data-slot="carousel-item"] *),
+/* ── Everything else ──────────────────────────────────────────
+   Colours written as codes (bg-[#EFF1F5], text-[#475569], style="...") have no
+   rules here on purpose: content/adapt.js corrects them as rendered. Only the
+   named Tailwind palette and the theme's own design belong in this file. */
 html.se-dark [class~="bg-gray-300"],
 html.se-dark [class~="bg-slate-300"] {
   background-color: var(--se-border) !important;
-}
-
-html.se-dark :is([class~="bg-white/80"], [class~="bg-white/85"]):not([data-slot="carousel-item"] *) {
-  background-color: color-mix(in srgb, var(--se-bg3) 80%, transparent) !important;
-}
-
-/* Pastel section panels: keep the hue as a faint tint over the panel */
-html.se-dark :is([class~="bg-violet-50"], [class~="bg-violet-50/60"]) {
-  background-color: color-mix(in srgb, #8b5cf6 12%, var(--se-bg2)) !important;
-}
-html.se-dark [class~="bg-sky-50"] {
-  background-color: color-mix(in srgb, #0ea5e9 12%, var(--se-bg2)) !important;
-}
-html.se-dark [class~="bg-emerald-50"] {
-  background-color: color-mix(in srgb, #10b981 12%, var(--se-bg2)) !important;
-}
-
-/* White text on a fill this stylesheet does not repaint stays plain white.
-   The theme's own text colour can be too dim there: One Dark's #abb2bf on
-   the profile page's #7E51FF tile measured 2.2:1. */
-html.se-dark .bg-gray-500.text-primary-foreground,
-html.se-dark :is([class*="bg-[#"], [class~="bg-indigo-600"], [class~="bg-gray-500"], [class~="bg-zinc-600"], [class~="bg-zinc-700"], [class~="bg-zinc-800"], [style*="background-color"])[class~="text-white"],
-html.se-dark :is([class*="bg-[#"], [class~="bg-indigo-600"], [class~="bg-gray-500"], [class~="bg-zinc-600"], [class~="bg-zinc-700"], [class~="bg-zinc-800"]) [class~="text-white"]:not(.bg-brand-purple, .bg-primary) {
-  color: #fff !important;
-}
-
-html.se-dark [class~="text-green-600"] {
-  color: color-mix(in srgb, #22c55e 80%, white) !important;
-}
-
-/* Hackathon promos and pages carry their own colours and change often, so
-   they have no rules here: content/adapt.js corrects them as rendered. */
-
-/* Black partner wordmarks on the sponsor page, inverted like the Earn logo */
-html.se-dark img[src*="/landingsponsor/sponsors/"] {
-  filter: invert(1) hue-rotate(180deg);
-}
-
-/* Fills set inline with black text on them keep dark text. Redefining the
-   variables makes every text rule above resolve to a dark colour inside. */
-html.se-dark [style*="background-color"][class~="text-black"] {
-  --se-text: #0d1217;
-  --se-text-muted: #334155;
-  color: #0d1217 !important;
 }
 
 /* ── Logo handling ───────────────────────────────────────────── */
@@ -1173,80 +1085,12 @@ html.se-dark [class~="bg-neutral-200"] {
   background-color: var(--se-bg3) !important;
 }
 
-/* ── /earn/agents page — page-scoped CSS custom properties ─────
-   This page (superteam.fun/earn/agents) doesn't use the standard
-   gray/slate/white Tailwind palette the rules above target — it
-   defines its own page-local custom properties (--agent-tint,
-   --agent-ink, --agent-ink-soft, --agent-dark, --agent-accent,
-   --agent-accent-2) via Tailwind arbitrary-value classes like
-   "bg-[var(--agent-tint)]" and "[--agent-tint:#f5f7fb]", so none of
-   the selectors above ever reach it — that's why it stayed light.
-   Redefining the properties themselves (rather than every element
-   that consumes them) on the element that declares them lets every
-   var(--agent-*) usage on the page pick up the dark palette
-   automatically, including ones added later by client-side rendering.
-   --agent-accent / --agent-accent-2 are left untouched — they're this
-   page's brand identity (teal/amber), same principle as preserving
-   bg-brand-purple elsewhere. */
-html.se-dark [class*="--agent-tint:"] {
-  --agent-tint: var(--se-bg) !important;
-}
-
-html.se-dark [class*="--agent-ink-soft:"] {
-  --agent-ink-soft: var(--se-text-muted) !important;
-}
-
-html.se-dark [class*="--agent-ink:"] {
-  --agent-ink: var(--se-text) !important;
-}
-
-html.se-dark [class*="--agent-dark:"] {
-  --agent-dark: var(--se-bg2) !important;
-}
-
 /* ── Home hero carousel (logged-out) ──────────────────────────
-   The two hero slides are self-contained ARTWORK, not site chrome: each
-   ships its own background (a photographic banner behind a black scrim,
-   and a light-cyan `from-[#00CCFE] to-[#A6EDFF]` gradient) plus the text
-   and button colours chosen to sit on it. The global token rules were
-   recolouring the foregrounds while leaving those backgrounds untouched,
-   which is what made the slides unreadable when logged out:
-     • the sponsor slide's `text-black` headline/body went LIGHT on light
-       cyan,
-     • the "Sign Up" button's `bg-white` went dark while its `text-[#3223A0]`
-       stayed dark purple, and
-     • the active carousel dot's `bg-white` went dark against the photo.
-   So restore the site's own values inside a slide. Anchored on shadcn's
-   `data-slot` attributes, which are structural and survive class churn.
-   These rules are two compounds deep, so they outrank the single-compound
-   token rules above regardless of source order. */
-html.se-dark [data-slot="carousel-item"] [class~="text-black"] {
-  color: #000 !important;
-}
-
-html.se-dark [data-slot="carousel-item"] [class~="text-white"] {
-  color: #fff !important;
-}
-
-html.se-dark [data-slot="carousel-item"] [class~="text-slate-200"] {
-  color: #e2e8f0 !important;
-}
-
-html.se-dark [data-slot="carousel-item"] [class~="bg-white"],
+   Slides are artwork, and adapt.js gives them the site's own colours back.
+   The dots sit on the picture but outside the slide. */
 html.se-dark [data-slot="carousel-dots"] [class~="bg-white"] {
   background-color: #fff !important;
   box-shadow: none !important;
-}
-
-html.se-dark [data-slot="carousel-item"] [class~="bg-black"] {
-  background-color: #000 !important;
-}
-
-/* A full-brightness photo/cyan slide is the brightest thing on an
-   otherwise dark page. Take the edge off without washing out the
-   artwork or touching its contrast ratios materially. */
-html.se-dark [data-slot="carousel-item"] {
-  filter: brightness(0.9);
 }
 
 /* ════════════════════════════════════════════════════════════════

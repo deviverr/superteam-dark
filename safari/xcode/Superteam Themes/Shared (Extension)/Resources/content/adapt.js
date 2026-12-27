@@ -23,6 +23,7 @@
   const MIN_ART = { w: 240, h: 100 };
   const MIN_PANEL = { w: 160, h: 60 };
   const INK = [13, 18, 23];
+  const WHITE = [255, 255, 255];
   // Colours the theme may have changed inside artwork: token -> property.
   const PROPS = {
     fg: 'color', bg: 'backgroundColor', bi: 'backgroundImage', fl: 'filter',
@@ -42,6 +43,8 @@
   const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
   const over = (c, under) => mix(under, c, c[3]);
   const chroma = c => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
+  // Greys often carry a little blue: judge that against how bright they are.
+  const isGrey = c => chroma(c) < 45 || chroma(c) < 0.4 * Math.max(c[0], c[1], c[2]);
   const css = (c, a = 1) => `rgba(${c.slice(0, 3).map(Math.round).join(', ')}, ${+a.toFixed(3)})`;
 
   const makeCanvas = size => {
@@ -80,18 +83,20 @@
     return out;
   }
 
-  // Same hue, moved toward white or black until it reads on `bg`. Grey text on
-  // a bright fill and near-black text on a dark one go straight to a plain text
-  // colour: stopping halfway would leave a dull grey there.
+  // The colour `fg` should have to read on `bg`. Grey text takes one of the
+  // theme's own two text colours, as the site's greys do in dark.css: main for
+  // near-black, muted for the lighter ones. Anything else keeps its hue and
+  // moves toward white or black until it reads.
   function readable(fg, bg, need) {
     const ends = [[255, 255, 255], [0, 0, 0]].sort((a, b) => contrast(b, bg) - contrast(a, bg));
     const darken = ends[0][0] === 0;
-    if (chroma(fg) < 40 && (darken || contrast(fg, bg) < 2)) {
-      const plain = darken ? INK : theme.text;
-      if (contrast(plain, bg) >= need) return plain;
+    if (isGrey(fg)) {
+      const plain = darken ? [INK] : lum(fg) < 0.05 ? [theme.text] : lum(fg) < 0.4 ? [theme.muted, theme.text] : [theme.text];
+      const found = plain.find(c => contrast(c, bg) >= need);
+      if (found) return found;
     }
     // Brighten a colour to full strength before washing it out with white.
-    const vivid = darken || chroma(fg) < 40 ? fg : mix([0, 0, 0], fg, 255 / Math.max(...fg));
+    const vivid = darken || isGrey(fg) ? fg : mix([0, 0, 0], fg, 255 / Math.max(...fg));
     for (const [from, to] of [[fg, vivid], [vivid, ends[0]]]) {
       if (from === to) continue;
       for (let t = 0.1; t < 1.01; t += 0.1) {
@@ -115,16 +120,19 @@
     theme = {
       bg,
       panel: read('--se-bg2', bg).slice(0, 3),
+      raised: read('--se-bg3', bg).slice(0, 3),
       border: read('--se-border', [48, 54, 61]).slice(0, 3),
       text: read('--se-text', [230, 237, 243]).slice(0, 3),
+      muted: read('--se-text-muted', [160, 170, 180]).slice(0, 3),
       dark: lum(bg) < 0.2,
     };
   }
 
   const isPale = c => lum(c) > 0.4 && chroma(c) <= 75;
+  const isPlain = c => chroma(c) < 9;   // white or grey, no hue worth keeping
   // A pale colour's counterpart in the theme: the panel, faintly tinted.
   function toPanel(c) {
-    if (chroma(c) < 14) return theme.panel;
+    if (isPlain(c)) return theme.panel;
     const lo = Math.min(c[0], c[1], c[2]);
     const hue = [0, 1, 2].map(i => 40 + (c[i] - lo) / chroma(c) * 200);
     return mix(theme.panel, hue, 0.12);
@@ -138,6 +146,9 @@
 
   /* ── Artwork ────────────────────────────────────────────────── */
   const bigEnough = (r, min) => r.width >= min.w && r.height >= min.h;
+  const isLine = r => Math.min(r.width, r.height) <= 4 && Math.max(r.width, r.height) >= 16;
+  // A pale button is meant to stand out; only its text is looked after.
+  const isControl = el => el.matches('button, [role="button"], [role="switch"], input, select, textarea');
   const isTall = r => r.height > Math.max(900, innerHeight * 1.3);
 
   // Pictures laid under text as an absolutely positioned <img>: the artwork is
@@ -229,7 +240,7 @@
     if (outer || el.hasAttribute(ATTR)) return outer;
     const cs = getComputedStyle(el);
     const fill = parse(cs.backgroundColor);
-    const pale = theme.dark && el.tagName !== 'BUTTON' && fill && fill[3] > 0.3 && isPale(over(fill, theme.bg));
+    const pale = theme.dark && !isControl(el) && fill && fill[3] > 0.3 && isPale(fill);
     const picture = cs.backgroundImage.includes('url(');
     return (pale && bigEnough(el.getBoundingClientRect(), MIN_PANEL))
       || (picture && bigEnough(el.getBoundingClientRect(), MIN_ART)) ? el : null;
@@ -279,13 +290,20 @@
       const fill = parse(cs.backgroundColor);
       let here = fill && fill[3] ? over(fill, behind) : behind;
       if (theme.dark && !clipped && el !== document.body) {
-        if (fill && fill[3] > 0.3 && isPale(here) && bigEnough(box(), MIN_PANEL) && el.tagName !== 'BUTTON') {
-          here = toPanel(here);
-          plan.set(el, 'bg', css(here));
+        if (fill && fill[3] > 0.3 && isPale(fill) && !isControl(el)) {
+          let to = null;
+          if (bigEnough(box(), MIN_PANEL)) to = toPanel(fill);
+          // Labels, pills and icon tiles. Empty ones may be dots or switches, and
+          // a picture may need the pale ground, so those are left.
+          else if (el.textContent.trim() || el.querySelector('svg')) to = isPlain(fill) ? theme.raised : toPanel(fill);
+          else if (isLine(box())) to = theme.border;
+          if (to) {
+            plan.set(el, 'bg', css(to, fill[3]));
+            here = over([...to, fill[3]], behind);
+          }
         }
         // Rules drawn as thin filled boxes in near-black
-        if (fill && fill[3] > 0.5 && !el.childNodes.length && lum(here) <= lum(behind) && lum(behind) < 0.2
-          && Math.min(box().width, box().height) <= 4 && Math.max(box().width, box().height) >= 16) {
+        if (fill && fill[3] > 0.5 && !el.childNodes.length && lum(here) <= lum(behind) && lum(behind) < 0.2 && isLine(box())) {
           plan.set(el, 'bg', css(theme.text, 0.6));
         }
         if (image.includes('gradient(') && !image.includes('url(') && bigEnough(box(), MIN_PANEL)) {
@@ -309,7 +327,7 @@
         for (const [key, side] of [['bt', 'Top'], ['br', 'Right'], ['bb', 'Bottom'], ['bl', 'Left']]) {
           if (!parseFloat(cs[`border${side}Width`])) continue;
           const c = parse(cs[`border${side}Color`]);
-          if (c && c[3] > 0.3 && isPale(c) && box().width >= MIN_PANEL.w) plan.set(el, key, css(theme.border));
+          if (c && c[3] > 0.3 && isPale(c) && el.tagName !== 'IMG' && box().width >= 24) plan.set(el, key, css(theme.border));
         }
       } else if (!clipped && !picture) here = paint(cs, behind);
 
@@ -327,7 +345,11 @@
           const need = svg || large ? 3 : 4.5;
           const now = over(fg, here);
           let to = null;
-          if (contrast(now, here) < need) to = readable(now, here, large ? 3 : 4.5);
+          // dark.css gives white text the theme's colour, which suits the theme's
+          // own surfaces. On a coloured fill of the site white reads better.
+          if (chroma(here) > 60 && css(now) === css(theme.text) && contrast(WHITE, here) >= need
+            && contrast(WHITE, here) > contrast(now, here)) to = WHITE;
+          else if (contrast(now, here) < need) to = readable(now, here, large ? 3 : 4.5);
           // Fine as it is, but the inherited change would spoil it: keep it.
           else if (inherits && contrast(parent.to, here) < need) to = now;
           if (to) {
