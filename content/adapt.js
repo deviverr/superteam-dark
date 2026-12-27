@@ -185,6 +185,8 @@
   // An empty box stretched over its parent colours everything after it.
   function isLayer(el, cs, parent) {
     if (cs.position !== 'absolute' || el.textContent.trim()) return false;
+    if (cs.visibility === 'hidden' || +cs.opacity < 0.05 || cs.filter.includes('blur(')) return false;
+    if ((cs.maskImage || cs.webkitMaskImage || 'none') !== 'none') return false;
     const a = el.getBoundingClientRect(), b = parent.getBoundingClientRect();
     return a.width * a.height >= b.width * b.height * 0.9;
   }
@@ -208,9 +210,13 @@
   // What is painted behind `el` itself.
   function backdropOf(el) {
     const parent = el.parentElement;
+    if (!parent) return theme.bg;
     let behind = backdropIn(parent);
     for (const layer of layersIn(parent)) {
-      if (layer.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) behind = paint(getComputedStyle(layer), behind);
+      if (layer.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        const cs = getComputedStyle(layer);
+        behind = mix(behind, paint(cs, behind), +cs.opacity);
+      }
     }
     return behind;
   }
@@ -234,7 +240,7 @@
   // outermost ancestor that would now be treated differently.
   function widen(el, added) {
     let root = el;
-    if (added) {
+    if (added && el !== document.body) {
       for (let p = el.parentElement, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) {
         if (once('size', p, () => p.getElementsByTagName('*').length) > 120) break;
         root = p;
@@ -334,7 +340,9 @@
       let under = here;
       for (const child of el.children) {
         const left = visit(child, under, change);
-        if (left !== under && isLayer(child, getComputedStyle(child), el)) under = left;
+        if (left === under) continue;
+        const style = getComputedStyle(child);
+        if (isLayer(child, style, el)) under = mix(under, left, +style.opacity);
       }
       return here;
     };
@@ -492,7 +500,9 @@
     const roots = new Set();
     for (const el of dirty) {
       if (!el.isConnected || el.closest(SKIP)) continue;
-      const root = widen(el, fresh.has(el));
+      let root = widen(el, fresh.has(el));
+      // What a layer looks like decides how the text beside it reads.
+      if (root !== document.body && isLayer(root, getComputedStyle(root), root.parentElement)) root = root.parentElement;
       roots.add(root.closest(`[${ART}]`) || root);
     }
     dirty.clear();
@@ -522,7 +532,7 @@
 
   // The part of a style attribute that matters here. Leaves out animated
   // transforms and this script's own variables.
-  const inlineColours = style => ((style || '').match(/(?:^|;)\s*(?:color|background[a-z-]*|border[a-z-]*|fill|stroke|display)\s*:[^;]*/g) || []).join();
+  const inlineColours = style => ((style || '').match(/(?:^|;)\s*(?:color|background(?:-color|-image)?|border(?:-top|-right|-bottom|-left)?(?:-color)?|fill|stroke|visibility|display)\s*:[^;]*/g) || []).join();
 
   const observer = new MutationObserver(records => {
     if (!active()) return;
@@ -530,9 +540,14 @@
       if (r.type === 'childList') {
         for (const n of r.addedNodes) if (n.nodeType === 1) queueNew(n);
       } else if (r.target !== document.body) {
-        if (r.attributeName === 'style'
-          && inlineColours(r.oldValue) === inlineColours(r.target.getAttribute('style'))) continue;
-        queue(r.target);
+        if (r.attributeName === 'style') {
+          const now = r.target.getAttribute('style') || '';
+          // The page may replace the whole attribute, corrections included.
+          const wiped = r.target.hasAttribute(ATTR) && !now.includes('--se-a-');
+          if (!wiped && inlineColours(r.oldValue) === inlineColours(now)) continue;
+        }
+        // Styles may be animated frame by frame, so those wait a little longer.
+        queue(r.target, r.attributeName === 'style' ? 250 : 80);
       }
     }
   });
@@ -552,7 +567,7 @@
 
   // Theme switched, or its colours changed. Wait out the .18s fade so that
   // half-way colours are not measured.
-  const signature = () => ROOT.className + ['--se-bg', '--se-bg2', '--se-bg3', '--se-border', '--se-text', '--se-text-muted', '--se-accent']
+  const signature = () => [...ROOT.classList].filter(c => c.startsWith('se-')).sort().join() + ['--se-bg', '--se-bg2', '--se-bg3', '--se-border', '--se-text', '--se-text-muted', '--se-accent']
     .map(k => ROOT.style.getPropertyValue(k)).join();
   let lastSignature = '';
   let themeTimer = null;
