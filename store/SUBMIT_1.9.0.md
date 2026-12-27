@@ -61,7 +61,7 @@ Superteam Earn Dark is now Superteam Themes. Your settings and saved themes stay
   per-page overrides, wallpaper, time mode, reload and factory reset.
 - Automatic adaptation: a made-up hackathon page with colours the extension
   has no rules for, in all 8 themes and both browsers; 11 real hackathon pages
-  in Chrome, Long Tail and Scribes in Firefox too.
+  in Chrome; Long Tail, Scribes and the sponsor page in Firefox.
 - Text contrast on nine page types in Chrome, all 8 themes.
 - `web-ext lint`: 0 errors, 0 warnings, 0 notices.
 - Not tested: running in Safari, Firefox for Android, pages behind a login.

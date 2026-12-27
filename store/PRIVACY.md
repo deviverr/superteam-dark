@@ -14,7 +14,9 @@ party.
 ## What the extension accesses
 - The extension runs **only** on Superteam Earn pages (`superteam.fun/earn*`).
 - It reads and restyles the page you are viewing to apply your chosen theme.
-- It does **not** read, log, or transmit your browsing history, form input,
+- That includes looking at the colours and pictures on the page, on your
+  device, to keep it readable.
+- It does **not** record or transmit your browsing history, form input,
   credentials, or any content of the pages you visit.
 
 ## Permissions and why they are needed
@@ -32,9 +34,9 @@ no data, which is what the sections above describe in words.
 ## Network
 The extension **sends nothing** and contacts no server of its own. To tell a
 dark logo from a light one it reads pictures the page already shows, from the
-same address and without cookies. Your browser normally answers from its
-cache; otherwise it loads the picture again. The result is used on the page and
-then discarded. If you set a wallpaper via a URL, your browser loads that image directly from the URL you provide — the
+same address. Your browser normally answers from its cache; otherwise it
+requests the picture again from the site that already served it. The result is
+used on the page only and is not stored or sent. If you set a wallpaper via a URL, your browser loads that image directly from the URL you provide — the
 extension does not proxy or record it.
 
 ## Third parties

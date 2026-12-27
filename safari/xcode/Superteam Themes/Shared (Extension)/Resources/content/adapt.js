@@ -80,13 +80,13 @@
     return out;
   }
 
-  // Same hue, moved toward white or black until it reads on `bg`. Grey text
-  // on a bright fill, or on the wrong side of it, goes straight to a plain text
+  // Same hue, moved toward white or black until it reads on `bg`. Grey text on
+  // a bright fill and near-black text on a dark one go straight to a plain text
   // colour: stopping halfway would leave a dull grey there.
   function readable(fg, bg, need) {
     const ends = [[255, 255, 255], [0, 0, 0]].sort((a, b) => contrast(b, bg) - contrast(a, bg));
     const darken = ends[0][0] === 0;
-    if (chroma(fg) < 40 && (darken || lum(fg) < lum(bg))) {
+    if (chroma(fg) < 40 && (darken || contrast(fg, bg) < 2)) {
       const plain = darken ? INK : theme.text;
       if (contrast(plain, bg) >= need) return plain;
     }
@@ -164,24 +164,94 @@
     return false;
   };
 
-  // What is painted behind `el`, from the ancestors outside the scanned part.
+  // A gradient drawn in small tiles is a line pattern, not a fill.
+  function isPattern(size) {
+    const m = size.match(/^([\d.]+)(px|%)/);
+    return !!m && (m[2] === 'px' ? +m[1] < 200 : +m[1] < 50);
+  }
+
+  // Colour seen behind the content of an element, given what is behind it.
+  function paint(cs, behind) {
+    const fill = parse(cs.backgroundColor);
+    const here = fill && fill[3] ? over(fill, behind) : behind;
+    const image = cs.backgroundImage;
+    if (!image.includes('gradient(') || isPattern(cs.backgroundSize)) return here;
+    const stops = readGradient(image);
+    if (!stops) return here;
+    const shown = stops.map(c => over(c, here));
+    return [0, 1, 2].map(i => shown.reduce((sum, c) => sum + c[i], 0) / shown.length);
+  }
+
+  // An empty box stretched over its parent colours everything after it.
+  function isLayer(el, cs, parent) {
+    if (cs.position !== 'absolute' || el.textContent.trim()) return false;
+    const a = el.getBoundingClientRect(), b = parent.getBoundingClientRect();
+    return a.width * a.height >= b.width * b.height * 0.9;
+  }
+
+  // Blocks that arrive together share their ancestors, so what is learned
+  // about an ancestor is kept until the page is written to.
+  let known = new Map();
+  function once(name, el, compute) {
+    let facts = known.get(el);
+    if (!facts) known.set(el, facts = {});
+    if (!(name in facts)) facts[name] = compute();
+    return facts[name];
+  }
+
+  const layersIn = parent => once('layers', parent, () =>
+    [...parent.children].filter(c => !c.firstElementChild && !c.firstChild && isLayer(c, getComputedStyle(c), parent)));
+
+  // What is painted behind the content of `el`, not counting layers.
+  const backdropIn = el => once('backdrop', el, () => paint(getComputedStyle(el), el.parentElement ? backdropOf(el) : theme.bg));
+
+  // What is painted behind `el` itself.
   function backdropOf(el) {
-    const layers = [];
-    for (let e = el.parentElement; e; e = e.parentElement) {
-      const c = parse(getComputedStyle(e).backgroundColor);
-      if (!c || !c[3]) continue;
-      layers.push(c);
-      if (c[3] === 1) break;
+    const parent = el.parentElement;
+    let behind = backdropIn(parent);
+    for (const layer of layersIn(parent)) {
+      if (layer.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) behind = paint(getComputedStyle(layer), behind);
     }
-    return layers.reverse().reduce((under, c) => over(c, under), theme.bg);
+    return behind;
+  }
+
+  // The outermost of `el` and its ancestors that should have been a panel or
+  // artwork but has not been treated as one yet.
+  const missed = el => once('missed', el, () => {
+    if (!el || el === document.body || el === ROOT) return null;
+    const outer = missed(el.parentElement);
+    if (outer || el.hasAttribute(ATTR)) return outer;
+    const cs = getComputedStyle(el);
+    const fill = parse(cs.backgroundColor);
+    const pale = theme.dark && el.tagName !== 'BUTTON' && fill && fill[3] > 0.3 && isPale(over(fill, theme.bg));
+    const picture = cs.backgroundImage.includes('url(');
+    return (pale && bigEnough(el.getBoundingClientRect(), MIN_PANEL))
+      || (picture && bigEnough(el.getBoundingClientRect(), MIN_ART)) ? el : null;
+  });
+
+  // A change can alter the verdict on what surrounds it: a panel that was too
+  // short to count, or a picture that arrived before its text. Start from the
+  // outermost ancestor that would now be treated differently.
+  function widen(el, added) {
+    let root = el;
+    if (added) {
+      for (let p = el.parentElement, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) {
+        if (once('size', p, () => p.getElementsByTagName('*').length) > 120) break;
+        root = p;
+      }
+    }
+    return missed(root.parentElement) || root;
   }
 
   function scan(root, plan) {
     const covers = findCovers(root);
-    const visit = (el, behind) => {
-      if (el.matches(SKIP)) return;
+    // `parent` is the text colour an ancestor is about to change: { from, to }.
+    // Descendants that inherit it are still read with the old colour.
+    // Returns the colour the element leaves behind its following siblings.
+    const visit = (el, behind, parent) => {
+      if (el.matches(SKIP)) return behind;
       // Hero slides are designed as pictures too, whatever they are made of.
-      if (el.matches('[data-slot="carousel-item"]')) { plan.art.push(el); return; }
+      if (el.matches('[data-slot="carousel-item"]')) { plan.art.push(el); return behind; }
       const cs = getComputedStyle(el);
       const image = cs.backgroundImage;
       const clipped = (cs.webkitBackgroundClip || cs.backgroundClip || '').includes('text');
@@ -192,7 +262,7 @@
       if (picture || covers.has(el)) {
         // Page-long pictures would leave the whole page light, so those are
         // dimmed with the theme background instead.
-        if (!isTall(box())) { plan.art.push(el); return; }
+        if (!isTall(box())) { plan.art.push(el); return behind; }
         if (picture) {
           const veil = css(theme.bg, 0.88);
           plan.set(el, 'bi', `linear-gradient(${veil}, ${veil}), ${image}`);
@@ -200,7 +270,7 @@
         }
       }
 
-      let fill = parse(cs.backgroundColor);
+      const fill = parse(cs.backgroundColor);
       let here = fill && fill[3] ? over(fill, behind) : behind;
       if (theme.dark && !clipped && el !== document.body) {
         if (fill && fill[3] > 0.3 && isPale(here) && bigEnough(box(), MIN_PANEL) && el.tagName !== 'BUTTON') {
@@ -214,30 +284,34 @@
         }
         if (image.includes('gradient(') && !image.includes('url(') && bigEnough(box(), MIN_PANEL)) {
           const stops = readGradient(image);
+          const pattern = isPattern(cs.backgroundSize);
           if (stops && stops.some(c => c[3] > 0.3 && isPale(c))) {
             // Thin repeating lines have to stay visible against the panel.
-            const pattern = cs.backgroundSize !== 'auto';
             plan.set(el, 'bi', image.replace(COLOR, token => {
               const c = parse(token);
               if (!c || !isPale(c)) return token;
               return css(pattern ? mix(theme.panel, theme.border, 0.45) : toPanel(c), c[3]);
             }));
           }
-          if (stops && cs.backgroundSize === 'auto') {
+          if (stops && !pattern) {
             const shown = stops.map(c => over(isPale(c) ? [...toPanel(c), c[3]] : c, here));
-            here = [0, 1, 2].map(i => shown.reduce((s, c) => s + c[i], 0) / shown.length);
+            here = [0, 1, 2].map(i => shown.reduce((sum, c) => sum + c[i], 0) / shown.length);
           }
+        } else if (image.includes('gradient(') && !image.includes('url(')) {
+          here = paint(cs, behind);
         }
         for (const [key, side] of [['bt', 'Top'], ['br', 'Right'], ['bb', 'Bottom'], ['bl', 'Left']]) {
           if (!parseFloat(cs[`border${side}Width`])) continue;
           const c = parse(cs[`border${side}Color`]);
           if (c && c[3] > 0.3 && isPale(c) && box().width >= MIN_PANEL.w) plan.set(el, key, css(theme.border));
         }
-      }
+      } else if (!clipped && !picture) here = paint(cs, behind);
 
       const tag = el.tagName;
-      if (tag === 'IMG') { plan.images.push([el, here]); return; }
+      if (tag === 'IMG') { plan.images.push([el, here]); return behind; }
       const svg = tag === 'svg';
+      const inherits = parent && cs.color === parent.from;
+      let change = inherits ? parent : null;
       if ((svg || ownText(el)) && !clipped && !el.closest(':disabled, [aria-disabled="true"]')) {
         const fg = parse(cs.color);
         const shown = cs.webkitTextFillColor ? parse(cs.webkitTextFillColor) : fg;
@@ -246,13 +320,25 @@
           const large = size >= 24 || (size >= 18.6 && +cs.fontWeight >= 700);
           const need = svg || large ? 3 : 4.5;
           const now = over(fg, here);
-          if (contrast(now, here) < need) plan.set(el, 'fg', css(readable(now, here, large ? 3 : 4.5)));
+          let to = null;
+          if (contrast(now, here) < need) to = readable(now, here, large ? 3 : 4.5);
+          // Fine as it is, but the inherited change would spoil it: keep it.
+          else if (inherits && contrast(parent.to, here) < need) to = now;
+          if (to) {
+            plan.set(el, 'fg', css(to));
+            change = { from: cs.color, to };
+          }
         }
       }
-      if (svg) { scanSvg(el, here, plan); return; }
-      for (const child of el.children) visit(child, here);
+      if (svg) { scanSvg(el, here, plan); return behind; }
+      let under = here;
+      for (const child of el.children) {
+        const left = visit(child, under, change);
+        if (left !== under && isLayer(child, getComputedStyle(child), el)) under = left;
+      }
+      return here;
     };
-    visit(root, backdropOf(root));
+    visit(root, backdropOf(root), null);
   }
 
   // Icons whose shapes carry their own dark colours ignore `color`.
@@ -275,8 +361,8 @@
   /* ── Logos ──────────────────────────────────────────────────── */
   const samples = new Map();
   // Share of transparent, dark and light area in a picture. Only pictures the
-  // page already shows are read, from the same address and without cookies, so
-  // the browser cache normally answers. A host that forbids reading gives null.
+  // page already shows are read, from the same address, so the browser cache
+  // normally answers. A host that forbids reading gives null.
   function sample(url) {
     if (!samples.has(url)) {
       samples.set(url, new Promise(resolve => {
@@ -366,15 +452,16 @@
   }
 
   function run(roots) {
-    readTheme();
     const writes = [];
     const plan = { art: [], images: [], set: (el, key, value) => writes.push([el, key, value]) };
     for (const root of roots) root.setAttribute(MEASURE, '');
     try {
       roots.forEach(unmark);
+      known = new Map();
       for (const root of roots) scan(root, plan);
-      if (plan.art.length) restoreArt(plan.art);
       for (const w of writes) mark(...w);
+      // After the writes, so that colours inherited from them are undone too.
+      if (plan.art.length) restoreArt(plan.art);
       // Settle every style before transitions come back. A layout read is
       // needed: Firefox restyles only the element getComputedStyle() is asked
       // about, and the rest would then fade in from the light colours.
@@ -388,7 +475,8 @@
   }
 
   /* ── Scheduling ─────────────────────────────────────────────── */
-  const dirty = new Set();
+  const dirty = new Set();   // elements to look at again
+  const fresh = new Set();   // those of them that were just added
   let timer = null;
   let frame = 0;
   const active = () => ROOT.classList.contains('se-dark') && document.body;
@@ -398,18 +486,23 @@
     cancelAnimationFrame(frame);
     timer = null;
     frame = 0;
-    if (!active()) { dirty.clear(); return; }
+    if (!active()) { dirty.clear(); fresh.clear(); return; }
+    readTheme();
+    known = new Map();
     const roots = new Set();
     for (const el of dirty) {
       if (!el.isConnected || el.closest(SKIP)) continue;
-      roots.add(el.closest(`[${ART}]`) || el);
+      const root = widen(el, fresh.has(el));
+      roots.add(root.closest(`[${ART}]`) || root);
     }
     dirty.clear();
+    fresh.clear();
     const list = [...roots].filter(el => {
       for (let p = el.parentElement; p; p = p.parentElement) if (roots.has(p)) return false;
       return true;
     });
     if (list.length) run(list);
+    known = new Map();
     observer.takeRecords();
     rootObserver.takeRecords();
   }
@@ -422,24 +515,44 @@
   // New content is corrected before the browser draws it. The timer covers
   // background tabs, which draw no frames.
   function queueNew(el) {
+    fresh.add(el);
     queue(el, 200);
     if (!frame) frame = requestAnimationFrame(flush);
   }
 
+  // The part of a style attribute that matters here. Leaves out animated
+  // transforms and this script's own variables.
+  const inlineColours = style => ((style || '').match(/(?:^|;)\s*(?:color|background[a-z-]*|border[a-z-]*|fill|stroke|display)\s*:[^;]*/g) || []).join();
+
   const observer = new MutationObserver(records => {
     if (!active()) return;
     for (const r of records) {
-      if (r.type === 'attributes') {
-        if (r.target !== document.body) queue(r.target);
-      } else {
+      if (r.type === 'childList') {
         for (const n of r.addedNodes) if (n.nodeType === 1) queueNew(n);
+      } else if (r.target !== document.body) {
+        if (r.attributeName === 'style'
+          && inlineColours(r.oldValue) === inlineColours(r.target.getAttribute('style'))) continue;
+        queue(r.target);
       }
     }
   });
 
+  // A button may turn pale under the pointer, so controls are read again on the
+  // way in and on the way out.
+  let hovered = null;
+  function onPointer(e) {
+    if (e.pointerType !== 'mouse' || !active()) return;
+    const control = e.target.closest ? e.target.closest('a, button, [role="button"], [role="tab"]') : null;
+    if (control === hovered) return;
+    for (const el of [hovered, control]) {
+      if (el && !el.closest(`[${ART}]`)) queue(el, 30);
+    }
+    hovered = control;
+  }
+
   // Theme switched, or its colours changed. Wait out the .18s fade so that
   // half-way colours are not measured.
-  const signature = () => ROOT.classList.contains('se-dark') + ['--se-bg', '--se-bg2', '--se-bg3', '--se-border', '--se-text', '--se-text-muted', '--se-accent']
+  const signature = () => ROOT.className + ['--se-bg', '--se-bg2', '--se-bg3', '--se-border', '--se-text', '--se-text-muted', '--se-accent']
     .map(k => ROOT.style.getPropertyValue(k)).join();
   let lastSignature = '';
   let themeTimer = null;
@@ -456,13 +569,25 @@
 
   function start() {
     lastSignature = signature();
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'src', 'data-state'] });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true,
+      attributeFilter: ['class', 'style', 'src', 'data-state', 'hidden', 'disabled', 'aria-disabled', 'aria-selected'] });
     rootObserver.observe(ROOT, { attributes: true, attributeFilter: ['class', 'style'] });
     // load does not bubble, but it can be captured
     document.addEventListener('load', e => {
-      if (e.target.tagName === 'IMG' && active()) queue(e.target);
+      if (e.target.tagName === 'IMG' && active()) { fresh.add(e.target); queue(e.target); }
     }, true);
-    window.addEventListener('resize', () => rescan(300));
+    document.addEventListener('pointerover', onPointer, { passive: true });
+    // Phones also report a resize whenever the address bar slides away.
+    let width = innerWidth;
+    window.addEventListener('resize', () => {
+      if (innerWidth !== width) { width = innerWidth; rescan(300); }
+    });
+    // The first scan sees a page still arriving; look again when it is whole,
+    // once the browser has a quiet moment (Safari cannot tell, so just later).
+    if (document.readyState !== 'complete') window.addEventListener('load', () => {
+      if (window.requestIdleCallback) requestIdleCallback(() => rescan(0), { timeout: 2000 });
+      else rescan(500);
+    });
     if (active()) queueNew(document.body);
   }
 
