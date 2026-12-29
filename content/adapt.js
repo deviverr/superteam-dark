@@ -665,7 +665,8 @@
   function hover(now) {
     if (!active()) { hovered = []; return; }
     for (const el of [...hovered.filter(h => !now.includes(h)), ...now.filter(n => !hovered.includes(n))]) {
-      if (!el.closest(`[${ART}]`)) queue(el, 30, true);
+      // Reading a container of thousands would be felt as a hitch.
+      if (!el.closest(`[${ART}]`) && el.getElementsByTagName('*').length < 1500) queue(el, 30, true);
     }
     hovered = now;
   }
@@ -674,6 +675,14 @@
     const now = [];
     for (let el = e.target.closest ? e.target.closest(HOVER) : null; el && el !== document.body; el = el.parentElement && el.parentElement.closest(HOVER)) now.push(el);
     hover(now);
+  }
+  // A layer that fades or slides in behind a label is still on its way when the
+  // pointer has just arrived, so the label is read again once it has settled.
+  const MOVES = /^(?:opacity|transform|translate|scale|width|height)$/;
+  function onSettled(e) {
+    const el = e.target;
+    if (!active() || !MOVES.test(e.propertyName) || !el.parentElement || el.textContent.trim() || el.closest(`[${ART}]`)) return;
+    if (getComputedStyle(el).position === 'absolute') queue(el.parentElement, 0, true);
   }
   function onFocus(e) {
     if (active() && e.target.matches && e.target.matches(FOCUS) && !e.target.closest(`[${ART}]`)) queue(e.target, 30, true);
@@ -707,6 +716,8 @@
     }, true);
     document.addEventListener('pointerover', onPointer, { passive: true });
     ROOT.addEventListener('pointerleave', () => hover([]), { passive: true });   // out of the window
+    document.addEventListener('transitionend', onSettled);
+    document.addEventListener('transitioncancel', onSettled);
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', onFocus);
     // Phones also report a resize whenever the address bar slides away.
