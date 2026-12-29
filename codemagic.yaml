@@ -25,7 +25,7 @@ workflows:
     environment:
       xcode: 26.6
       vars:
-        BUILD_NUMBER: 11
+        BUILD_NUMBER: 12
         PROJECT: "safari/xcode/Superteam Themes/Superteam Themes.xcodeproj"
     scripts:
       - name: Report the toolchain these archives will record

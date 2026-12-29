@@ -1,13 +1,13 @@
-# Submitting 1.9.0
+# Submitting 1.9.1
 
 | Store | Live on 27 Dec 2026 | File to upload |
 |---|---|---|
-| Chrome Web Store | 1.7, as "Superteam Earn Dark" | `superteam-themes-1.9.0.zip` |
-| addons.mozilla.org | 1.8.0 | `superteam-themes-firefox-1.9.0.zip` |
-| App Store (macOS, iOS) | 1.7.1, as "Superteam Earn Dark" | archive the Xcode project, build 11 |
+| Chrome Web Store | 1.7, as "Superteam Earn Dark" | `superteam-themes-1.9.1.zip` |
+| addons.mozilla.org | 1.8.0 | `superteam-themes-firefox-1.9.1.zip` |
+| App Store (macOS, iOS) | 1.7.1, as "Superteam Earn Dark" | archive the Xcode project, build 12 |
 
-Both zips are attached to the GitHub release. 1.9.0 includes everything from
-1.8.1, which was never submitted, so skip that one.
+Both zips are attached to the GitHub release. 1.9.1 includes everything from
+1.8.1 and 1.9.0. Neither was submitted, so skip both.
 
 ## What's new
 
@@ -51,7 +51,7 @@ Superteam Earn Dark is now Superteam Themes. Your settings and saved themes stay
 **App Store** (`APPSTORE_LISTING.md`, `SAFARI.md`)
 1. In Xcode, archive "Superteam Themes (macOS)" and "Superteam Themes (iOS)"
    with your team selected, then upload both.
-2. Create version 1.9.0, change the app name and paste the text above.
+2. Create version 1.9.1, change the app name and paste the text above.
 3. The App Store screenshots need new captures: the live ones show the old name.
 
 ## What was tested
