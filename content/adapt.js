@@ -23,6 +23,7 @@
   const MIN_ART = { w: 240, h: 100 };
   const MIN_PANEL = { w: 160, h: 60 };
   const INK = [13, 18, 23];
+  const WHITE = [255, 255, 255];
   // Colours the theme may have changed inside artwork: token -> property.
   const PROPS = {
     fg: 'color', bg: 'backgroundColor', bi: 'backgroundImage', fl: 'filter',
@@ -42,6 +43,8 @@
   const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
   const over = (c, under) => mix(under, c, c[3]);
   const chroma = c => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
+  // Greys often carry a little blue: judge that against how bright they are.
+  const isGrey = c => chroma(c) < 45 || chroma(c) < 0.4 * Math.max(c[0], c[1], c[2]);
   const css = (c, a = 1) => `rgba(${c.slice(0, 3).map(Math.round).join(', ')}, ${+a.toFixed(3)})`;
 
   const makeCanvas = size => {
@@ -62,13 +65,35 @@
     return !!pixel;
   }
 
+  // The Tailwind palette arrives as oklch() and mixed colours as oklab() or
+  // color(srgb), so those are worked out here, canvas or not.
+  function convert(value) {
+    const m = value.match(/^(oklch|oklab|color)\((srgb )?([^()]+)\)$/);
+    if (!m || (m[1] === 'color') !== !!m[2]) return null;
+    const v = m[3].split(/[\s/]+/).filter(Boolean).map(t => t === 'none' ? 0 : t.endsWith('%') ? parseFloat(t) / 100 : parseFloat(t));
+    if (v.length < 3 || v.some(isNaN)) return null;
+    const alpha = v[3] === undefined ? 1 : v[3];
+    const byte = x => Math.round(Math.min(1, Math.max(0, x)) * 255);
+    if (m[2]) return [...v.slice(0, 3).map(byte), alpha];
+    let [L, a, b] = v;
+    if (m[1] === 'oklch') { const h = b * Math.PI / 180; [a, b] = [a * Math.cos(h), a * Math.sin(h)]; }
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const n = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const k = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [...[
+      4.0767416621 * l - 3.3077115913 * n + 0.2309699292 * k,
+      -1.2684380046 * l + 2.6097574011 * n - 0.3413193965 * k,
+      -0.0041960863 * l - 0.7034186147 * n + 1.707614701 * k,
+    ].map(x => byte(x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)), alpha];
+  }
+
   const parsed = new Map();
   function parse(value) {
     if (parsed.has(value)) return parsed.get(value);
     let out = null;
     const m = value.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/);
     if (m) out = [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
-    else if (CSS.supports('color', value) && canvasWorks()) {
+    else if (!(out = convert(value)) && CSS.supports('color', value) && canvasWorks()) {
       pixel.clearRect(0, 0, 1, 1);
       pixel.fillStyle = value;
       pixel.fillRect(0, 0, 1, 1);
@@ -80,18 +105,20 @@
     return out;
   }
 
-  // Same hue, moved toward white or black until it reads on `bg`. Grey text on
-  // a bright fill and near-black text on a dark one go straight to a plain text
-  // colour: stopping halfway would leave a dull grey there.
+  // The colour `fg` should have to read on `bg`. Grey text takes one of the
+  // theme's own two text colours, as the site's greys do in dark.css: main for
+  // near-black, muted for the lighter ones. Anything else keeps its hue and
+  // moves toward white or black until it reads.
   function readable(fg, bg, need) {
     const ends = [[255, 255, 255], [0, 0, 0]].sort((a, b) => contrast(b, bg) - contrast(a, bg));
     const darken = ends[0][0] === 0;
-    if (chroma(fg) < 40 && (darken || contrast(fg, bg) < 2)) {
-      const plain = darken ? INK : theme.text;
-      if (contrast(plain, bg) >= need) return plain;
+    if (isGrey(fg)) {
+      const plain = darken ? (theme.dark || lum(fg) < 0.05 ? [INK] : [theme.muted, INK]) : lum(fg) < 0.05 ? [theme.text] : lum(fg) < 0.4 ? [theme.muted, theme.text] : [theme.text];
+      const found = plain.find(c => contrast(c, bg) >= need);
+      if (found) return found;
     }
     // Brighten a colour to full strength before washing it out with white.
-    const vivid = darken || chroma(fg) < 40 ? fg : mix([0, 0, 0], fg, 255 / Math.max(...fg));
+    const vivid = darken || isGrey(fg) ? fg : mix([0, 0, 0], fg, 255 / Math.max(...fg));
     for (const [from, to] of [[fg, vivid], [vivid, ends[0]]]) {
       if (from === to) continue;
       for (let t = 0.1; t < 1.01; t += 0.1) {
@@ -115,16 +142,19 @@
     theme = {
       bg,
       panel: read('--se-bg2', bg).slice(0, 3),
+      raised: read('--se-bg3', bg).slice(0, 3),
       border: read('--se-border', [48, 54, 61]).slice(0, 3),
       text: read('--se-text', [230, 237, 243]).slice(0, 3),
+      muted: read('--se-text-muted', [160, 170, 180]).slice(0, 3),
       dark: lum(bg) < 0.2,
     };
   }
 
   const isPale = c => lum(c) > 0.4 && chroma(c) <= 75;
+  const isPlain = c => chroma(c) < 9;   // white or grey, no hue worth keeping
   // A pale colour's counterpart in the theme: the panel, faintly tinted.
   function toPanel(c) {
-    if (chroma(c) < 14) return theme.panel;
+    if (isPlain(c)) return theme.panel;
     const lo = Math.min(c[0], c[1], c[2]);
     const hue = [0, 1, 2].map(i => 40 + (c[i] - lo) / chroma(c) * 200);
     return mix(theme.panel, hue, 0.12);
@@ -138,6 +168,25 @@
 
   /* ── Artwork ────────────────────────────────────────────────── */
   const bigEnough = (r, min) => r.width >= min.w && r.height >= min.h;
+  const isLine = r => Math.min(r.width, r.height) <= 4 && Math.max(r.width, r.height) >= 16;
+  // A pale button is meant to stand out; only its text is looked after. A whole
+  // card that can be clicked is still a panel.
+  const isControl = (el, big) => el.matches('button, [role="switch"]') || (!big && el.matches('[role="button"], input, select, textarea'));
+  // Progress tracks and loading placeholders; switches and dots are not as long.
+  const isStrip = r => r.width >= 60 && r.width >= r.height * 5;
+  const FIELD = 'input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="color"], [type="range"], [type="file"]), select, textarea';
+  // Something about as high as the filled box around it lies on that box, as the
+  // done part of a progress bar or the slider behind a tab does.
+  function liesOnTrack(el, r) {
+    const track = el.parentElement, fill = parse(getComputedStyle(track).backgroundColor);
+    return !!fill && fill[3] > 0.1 && track !== document.body && r.height >= track.getBoundingClientRect().height * 0.6;
+  }
+  // Spinners: round, with one side in another colour.
+  function isSpinner(cs, r) {
+    const radius = parseFloat(cs.borderTopLeftRadius) * (cs.borderTopLeftRadius.includes('%') ? r.width / 100 : 1);
+    return radius >= r.width * 0.45 && Math.abs(r.width - r.height) < 2
+      && new Set([cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor]).size > 1;
+  }
   const isTall = r => r.height > Math.max(900, innerHeight * 1.3);
 
   // Pictures laid under text as an absolutely positioned <img>: the artwork is
@@ -173,7 +222,11 @@
   // Colour seen behind the content of an element, given what is behind it.
   function paint(cs, behind) {
     const fill = parse(cs.backgroundColor);
-    const here = fill && fill[3] ? over(fill, behind) : behind;
+    return glaze(cs, fill && fill[3] ? over(fill, behind) : behind);
+  }
+
+  // The same once the fill itself, `here`, is known: adds the gradient on it.
+  function glaze(cs, here) {
     const image = cs.backgroundImage;
     if (!image.includes('gradient(') || isPattern(cs.backgroundSize)) return here;
     const stops = readGradient(image);
@@ -229,7 +282,7 @@
     if (outer || el.hasAttribute(ATTR)) return outer;
     const cs = getComputedStyle(el);
     const fill = parse(cs.backgroundColor);
-    const pale = theme.dark && el.tagName !== 'BUTTON' && fill && fill[3] > 0.3 && isPale(over(fill, theme.bg));
+    const pale = theme.dark && !isControl(el, true) && fill && fill[3] > 0.3 && isPale(fill);
     const picture = cs.backgroundImage.includes('url(');
     return (pale && bigEnough(el.getBoundingClientRect(), MIN_PANEL))
       || (picture && bigEnough(el.getBoundingClientRect(), MIN_ART)) ? el : null;
@@ -279,13 +332,22 @@
       const fill = parse(cs.backgroundColor);
       let here = fill && fill[3] ? over(fill, behind) : behind;
       if (theme.dark && !clipped && el !== document.body) {
-        if (fill && fill[3] > 0.3 && isPale(here) && bigEnough(box(), MIN_PANEL) && el.tagName !== 'BUTTON') {
-          here = toPanel(here);
-          plan.set(el, 'bg', css(here));
+        const big = bigEnough(box(), MIN_PANEL);
+        if (fill && fill[3] > 0.3 && isPale(fill) && !isControl(el, big)) {
+          let to = null;
+          if (big) to = toPanel(fill);
+          else if (isLine(box())) to = liesOnTrack(el, box()) ? null : theme.border;
+          // Labels, pills, icon tiles, field frames and strips. Other empty ones
+          // may be dots or switches, and a picture may need the pale ground.
+          else if (!needsPale(el, box()) && (hasWords(el) || el.querySelector('svg') || (box().width >= 60 && el.querySelector(FIELD))
+            || (isStrip(box()) && !el.querySelector('img, video, canvas') && !liesOnTrack(el, box())))) to = isPlain(fill) ? theme.raised : toPanel(fill);
+          if (to) {
+            plan.set(el, 'bg', css(to, fill[3]));
+            here = over([...to, fill[3]], behind);
+          }
         }
         // Rules drawn as thin filled boxes in near-black
-        if (fill && fill[3] > 0.5 && !el.childNodes.length && lum(here) <= lum(behind) && lum(behind) < 0.2
-          && Math.min(box().width, box().height) <= 4 && Math.max(box().width, box().height) >= 16) {
+        if (fill && fill[3] > 0.5 && !el.childNodes.length && lum(here) <= lum(behind) && lum(behind) < 0.2 && isLine(box())) {
           plan.set(el, 'bg', css(theme.text, 0.6));
         }
         if (image.includes('gradient(') && !image.includes('url(') && bigEnough(box(), MIN_PANEL)) {
@@ -304,12 +366,13 @@
             here = [0, 1, 2].map(i => shown.reduce((sum, c) => sum + c[i], 0) / shown.length);
           }
         } else if (image.includes('gradient(') && !image.includes('url(')) {
-          here = paint(cs, behind);
+          here = glaze(cs, here);
         }
-        for (const [key, side] of [['bt', 'Top'], ['br', 'Right'], ['bb', 'Bottom'], ['bl', 'Left']]) {
+        const edged = isLine(box()) || (box().width >= 24 && el.tagName !== 'IMG' && !isSpinner(cs, box()));
+        if (edged) for (const [key, side] of [['bt', 'Top'], ['br', 'Right'], ['bb', 'Bottom'], ['bl', 'Left']]) {
           if (!parseFloat(cs[`border${side}Width`])) continue;
           const c = parse(cs[`border${side}Color`]);
-          if (c && c[3] > 0.3 && isPale(c) && box().width >= MIN_PANEL.w) plan.set(el, key, css(theme.border));
+          if (c && c[3] > 0.3 && isPale(c)) plan.set(el, key, css(theme.border));
         }
       } else if (!clipped && !picture) here = paint(cs, behind);
 
@@ -318,16 +381,24 @@
       const svg = tag === 'svg';
       const inherits = parent && cs.color === parent.from;
       let change = inherits ? parent : null;
-      if ((svg || ownText(el)) && !clipped && !el.closest(':disabled, [aria-disabled="true"]')) {
+      if ((svg || ownText(el)) && !clipped) {
         const fg = parse(cs.color);
         const shown = cs.webkitTextFillColor ? parse(cs.webkitTextFillColor) : fg;
         if (fg && fg[3] > 0.25 && (!shown || shown[3] > 0.25)) {
           const size = parseFloat(cs.fontSize);
           const large = size >= 24 || (size >= 18.6 && +cs.fontWeight >= 700);
-          const need = svg || large ? 3 : 4.5;
+          // Disabled controls are meant to look faint, but not to vanish.
+          const faint = el.closest('button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"]');
+          const goal = large || faint ? 3 : 4.5;
+          const need = svg ? 3 : goal;
           const now = over(fg, here);
           let to = null;
-          if (contrast(now, here) < need) to = readable(now, here, large ? 3 : 4.5);
+          // dark.css gives white text the theme's colour, which suits the theme's
+          // own surfaces. On the site's coloured or dark fills white reads better.
+          const poor = contrast(now, here) < need;
+          if ((poor || chroma(here) > 60) && css(now) === css(theme.text) && contrast(WHITE, here) >= need
+            && contrast(WHITE, here) > contrast(now, here)) to = WHITE;
+          else if (poor) to = readable(now, here, goal);
           // Fine as it is, but the inherited change would spoil it: keep it.
           else if (inherits && contrast(parent.to, here) < need) to = now;
           if (to) {
@@ -349,9 +420,8 @@
     visit(root, backdropOf(root), null);
   }
 
-  // Icons whose shapes carry their own dark colours ignore `color`.
-  function scanSvg(svg, behind, plan) {
-    if (lum(behind) > 0.2) return;
+  // How many shapes of an icon would vanish on `behind`, and how many would not.
+  function tally(svg, behind) {
     let dark = 0, other = 0;
     for (const shape of svg.querySelectorAll('path, rect, circle, ellipse, polygon, polyline, line, text')) {
       if (shape.closest('defs, clipPath, mask')) continue;
@@ -363,7 +433,27 @@
         if (c && value !== cs.color && contrast(c, behind) < 1.8) dark++; else other++;
       }
     }
+    return { dark, other };
+  }
+
+  // Icons whose shapes carry their own dark colours ignore `color`.
+  function scanSvg(svg, behind, plan) {
+    if (lum(behind) > 0.2) return;
+    const { dark, other } = tally(svg, behind);
     if (dark && !other) plan.set(svg, 'fl', 'invert(1) hue-rotate(180deg)');
+  }
+
+  // Text besides the titles of icons
+  const hasWords = el => [...el.querySelectorAll('svg')].reduce((n, svg) => n - svg.textContent.trim().length, el.textContent.trim().length) > 0;
+
+  // A small tile keeps its pale ground when its icon is a logo with both dark and
+  // coloured parts, which inverting would spoil, or a <use> that cannot be read.
+  function needsPale(el, r) {
+    const svg = r.width < MIN_PANEL.w && el.querySelector('svg');
+    if (!svg) return false;
+    if (svg.querySelector('use')) return !hasWords(el);
+    const { dark, other } = tally(svg, theme.raised);
+    return !!(dark && other);
   }
 
   /* ── Logos ──────────────────────────────────────────────────── */
@@ -459,10 +549,11 @@
     for (const z of zones) z.setAttribute(ART, '');
   }
 
-  function run(roots) {
+  // `soft`: movement and fades under the pointer play on, see dark.css.
+  function run(roots, soft) {
     const writes = [];
     const plan = { art: [], images: [], set: (el, key, value) => writes.push([el, key, value]) };
-    for (const root of roots) root.setAttribute(MEASURE, '');
+    for (const root of roots) root.setAttribute(MEASURE, soft ? 'soft' : '');
     try {
       roots.forEach(unmark);
       known = new Map();
@@ -485,6 +576,7 @@
   /* ── Scheduling ─────────────────────────────────────────────── */
   const dirty = new Set();   // elements to look at again
   const fresh = new Set();   // those of them that were just added
+  let hoverOnly = true;      // nothing but the pointer or focus has moved
   let timer = null;
   let frame = 0;
   const active = () => ROOT.classList.contains('se-dark') && document.body;
@@ -494,6 +586,8 @@
     cancelAnimationFrame(frame);
     timer = null;
     frame = 0;
+    const soft = hoverOnly;
+    hoverOnly = true;
     if (!active()) { dirty.clear(); fresh.clear(); return; }
     readTheme();
     known = new Map();
@@ -511,14 +605,15 @@
       for (let p = el.parentElement; p; p = p.parentElement) if (roots.has(p)) return false;
       return true;
     });
-    if (list.length) run(list);
+    if (list.length) run(list, soft);
     known = new Map();
     observer.takeRecords();
     rootObserver.takeRecords();
   }
 
-  function queue(el, delay = 80) {
+  function queue(el, delay = 80, hover = false) {
     dirty.add(el);
+    if (!hover) hoverOnly = false;
     if (timer === null) timer = setTimeout(flush, delay);
   }
 
@@ -534,11 +629,21 @@
   // transforms and this script's own variables.
   const inlineColours = style => ((style || '').match(/(?:^|;)\s*(?:color|background(?:-color|-image)?|border(?:-top|-right|-bottom|-left)?(?:-color)?|fill|stroke|visibility|display)\s*:[^;]*/g) || []).join();
 
+  const hasText = nodes => [...nodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
+
   const observer = new MutationObserver(records => {
     if (!active()) return;
+    const cleared = new Set();   // had text a moment ago
     for (const r of records) {
       if (r.type === 'childList') {
         for (const n of r.addedNodes) if (n.nodeType === 1) queueNew(n);
+        // Text put into an element that had none. A counter that only swaps its
+        // text keeps its colours, so it is not read again on every tick.
+        if (hasText(r.removedNodes)) cleared.add(r.target);
+        else if (hasText(r.addedNodes) && !cleared.has(r.target)) queueNew(r.target);
+      } else if (r.type === 'characterData') {
+        if (r.oldValue.trim()) cleared.add(r.target);
+        else if (r.target.nodeValue.trim() && r.target.parentElement && !cleared.has(r.target)) queueNew(r.target.parentElement);
       } else if (r.target !== document.body) {
         if (r.attributeName === 'style') {
           const now = r.target.getAttribute('style') || '';
@@ -552,17 +657,35 @@
     }
   });
 
-  // A button may turn pale under the pointer, so controls are read again on the
-  // way in and on the way out.
-  let hovered = null;
-  function onPointer(e) {
-    if (e.pointerType !== 'mouse' || !active()) return;
-    const control = e.target.closest ? e.target.closest('a, button, [role="button"], [role="tab"]') : null;
-    if (control === hovered) return;
-    for (const el of [hovered, control]) {
-      if (el && !el.closest(`[${ART}]`)) queue(el, 30);
+  // Buttons, rows and options may turn pale under the pointer, so they are read
+  // again on the way in and on the way out, each one the pointer is inside.
+  const HOVER = 'a, button, li, tr, label, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [class*="hover:"], .group, [class*="group/"]';
+  const FOCUS = '[class*="focus:bg-"], [class*="focus:text-"]';
+  let hovered = [];
+  function hover(now) {
+    if (!active()) { hovered = []; return; }
+    for (const el of [...hovered.filter(h => !now.includes(h)), ...now.filter(n => !hovered.includes(n))]) {
+      // Reading a container of thousands would be felt as a hitch.
+      if (!el.closest(`[${ART}]`) && el.getElementsByTagName('*').length < 1500) queue(el, 30, true);
     }
-    hovered = control;
+    hovered = now;
+  }
+  function onPointer(e) {
+    if (e.pointerType !== 'mouse') return;
+    const now = [];
+    for (let el = e.target.closest ? e.target.closest(HOVER) : null; el && el !== document.body; el = el.parentElement && el.parentElement.closest(HOVER)) now.push(el);
+    hover(now);
+  }
+  // A layer that fades or slides in behind a label is still on its way when the
+  // pointer has just arrived, so the label is read again once it has settled.
+  const MOVES = /^(?:opacity|transform|translate|scale|width|height)$/;
+  function onSettled(e) {
+    const el = e.target;
+    if (!active() || !MOVES.test(e.propertyName) || !el.parentElement || el.textContent.trim() || el.closest(`[${ART}]`)) return;
+    if (getComputedStyle(el).position === 'absolute') queue(el.parentElement, 0, true);
+  }
+  function onFocus(e) {
+    if (active() && e.target.matches && e.target.matches(FOCUS) && !e.target.closest(`[${ART}]`)) queue(e.target, 30, true);
   }
 
   // Theme switched, or its colours changed. Wait out the .18s fade so that
@@ -584,14 +707,19 @@
 
   function start() {
     lastSignature = signature();
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true,
-      attributeFilter: ['class', 'style', 'src', 'data-state', 'hidden', 'disabled', 'aria-disabled', 'aria-selected'] });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true,
+      attributeFilter: ['class', 'style', 'src', 'data-state', 'hidden', 'disabled', 'aria-disabled', 'aria-selected', 'data-highlighted'] });
     rootObserver.observe(ROOT, { attributes: true, attributeFilter: ['class', 'style'] });
     // load does not bubble, but it can be captured
     document.addEventListener('load', e => {
       if (e.target.tagName === 'IMG' && active()) { fresh.add(e.target); queue(e.target); }
     }, true);
     document.addEventListener('pointerover', onPointer, { passive: true });
+    ROOT.addEventListener('pointerleave', () => hover([]), { passive: true });   // out of the window
+    document.addEventListener('transitionend', onSettled);
+    document.addEventListener('transitioncancel', onSettled);
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('focusout', onFocus);
     // Phones also report a resize whenever the address bar slides away.
     let width = innerWidth;
     window.addEventListener('resize', () => {

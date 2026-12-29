@@ -105,7 +105,7 @@ of the Superteam Earn website (superteam.fun/earn).
 
 ## Pre-submission checklist
 - [x] 1.8.1 checked on 25 Dec 2026 in clean Chrome 159 and Firefox 162
-      profiles against the live site; see `SUBMIT_1.8.1.md`
+      profiles against the live site; see `SUBMIT_1.9.1.md`
 - [ ] Upload zip, fill fields above, attach the 5 screenshots, submit for review
 
 ## Resolved in 1.7 (was the 1.6 known issue)

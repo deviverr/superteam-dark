@@ -11,11 +11,11 @@ a small API shim differ.
 
 | Browser | Manifest | Background | Package | Status (25 Dec 2026) |
 |---|---|---|---|---|
-| Chrome / Edge / Brave | `manifest.json` | MV3 service worker | zip | 1.7 live; 1.9.0 ready to submit |
-| Firefox (desktop 140+) | `manifest.firefox.json` | MV3 event page | zip | 1.8.0 live; 1.9.0 ready to submit |
-| Firefox for Android (142+) | `manifest.firefox.json` | MV3 event page | zip | 1.8.0 live; 1.9.0 ready to submit |
-| Safari (macOS 13.3+) | `manifest.safari.json` | MV3 service worker | Xcode app | 1.7.1 live; 1.9.0 ready to submit |
-| Safari (iOS/iPadOS 16.4+) | `manifest.safari.json` | MV3 service worker | Xcode app | 1.7.1 live; 1.9.0 ready to submit |
+| Chrome / Edge / Brave | `manifest.json` | MV3 service worker | zip | 1.7 live; 1.9.1 ready to submit |
+| Firefox (desktop 140+) | `manifest.firefox.json` | MV3 event page | zip | 1.8.0 live; 1.9.1 ready to submit |
+| Firefox for Android (142+) | `manifest.firefox.json` | MV3 event page | zip | 1.8.0 live; 1.9.1 ready to submit |
+| Safari (macOS 13.3+) | `manifest.safari.json` | MV3 service worker | Xcode app | 1.7.1 live; 1.9.1 ready to submit |
+| Safari (iOS/iPadOS 16.4+) | `manifest.safari.json` | MV3 service worker | Xcode app | 1.7.1 live; 1.9.1 ready to submit |
 
 Safari is the one target Apple does not take as a zip — it ships as a native
 app wrapping the extension, built from `safari/`. Both Apple platforms come
