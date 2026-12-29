@@ -174,7 +174,19 @@
   const isControl = (el, big) => el.matches('button, [role="switch"]') || (!big && el.matches('[role="button"], input, select, textarea'));
   // Progress tracks and loading placeholders; switches and dots are not as long.
   const isStrip = r => r.width >= 60 && r.width >= r.height * 5;
-  const FIELD = 'input:not([type="checkbox"], [type="radio"]), select, textarea';
+  const FIELD = 'input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="color"], [type="range"], [type="file"]), select, textarea';
+  // Something about as high as the filled box around it lies on that box, as the
+  // done part of a progress bar or the slider behind a tab does.
+  function liesOnTrack(el, r) {
+    const track = el.parentElement, fill = parse(getComputedStyle(track).backgroundColor);
+    return !!fill && fill[3] > 0.1 && track !== document.body && r.height >= track.getBoundingClientRect().height * 0.6;
+  }
+  // Spinners: round, with one side in another colour.
+  function isSpinner(cs, r) {
+    const radius = parseFloat(cs.borderTopLeftRadius) * (cs.borderTopLeftRadius.includes('%') ? r.width / 100 : 1);
+    return radius >= r.width * 0.45 && Math.abs(r.width - r.height) < 2
+      && new Set([cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor]).size > 1;
+  }
   const isTall = r => r.height > Math.max(900, innerHeight * 1.3);
 
   // Pictures laid under text as an absolutely positioned <img>: the artwork is
@@ -324,11 +336,11 @@
         if (fill && fill[3] > 0.3 && isPale(fill) && !isControl(el, big)) {
           let to = null;
           if (big) to = toPanel(fill);
-          else if (isLine(box())) to = theme.border;
+          else if (isLine(box())) to = liesOnTrack(el, box()) ? null : theme.border;
           // Labels, pills, icon tiles, field frames and strips. Other empty ones
           // may be dots or switches, and a picture may need the pale ground.
-          else if (el.textContent.trim() || holdsIcon(el) || el.querySelector(FIELD)
-            || (isStrip(box()) && !el.querySelector('img, svg, video, canvas'))) to = isPlain(fill) ? theme.raised : toPanel(fill);
+          else if (!needsPale(el, box()) && (hasWords(el) || el.querySelector('svg') || (box().width >= 60 && el.querySelector(FIELD))
+            || (isStrip(box()) && !el.querySelector('img, video, canvas') && !liesOnTrack(el, box())))) to = isPlain(fill) ? theme.raised : toPanel(fill);
           if (to) {
             plan.set(el, 'bg', css(to, fill[3]));
             here = over([...to, fill[3]], behind);
@@ -356,9 +368,7 @@
         } else if (image.includes('gradient(') && !image.includes('url(')) {
           here = glaze(cs, here);
         }
-        // Small empty rings are spinners or checkboxes: leave their borders.
-        const line = isLine(box());
-        const edged = line || (box().width >= 24 && el.tagName !== 'IMG' && (box().width >= MIN_PANEL.w || el.childNodes.length));
+        const edged = isLine(box()) || (box().width >= 24 && el.tagName !== 'IMG' && !isSpinner(cs, box()));
         if (edged) for (const [key, side] of [['bt', 'Top'], ['br', 'Right'], ['bb', 'Bottom'], ['bl', 'Left']]) {
           if (!parseFloat(cs[`border${side}Width`])) continue;
           const c = parse(cs[`border${side}Color`]);
@@ -433,13 +443,17 @@
     if (dark && !other) plan.set(svg, 'fl', 'invert(1) hue-rotate(180deg)');
   }
 
-  // A tile with an icon can go dark, unless the icon is a logo with both dark
-  // and coloured parts: inverting would spoil it, so it keeps its pale ground.
-  function holdsIcon(el) {
-    const svg = el.querySelector('svg');
+  // Text besides the titles of icons
+  const hasWords = el => [...el.querySelectorAll('svg')].reduce((n, svg) => n - svg.textContent.trim().length, el.textContent.trim().length) > 0;
+
+  // A small tile keeps its pale ground when its icon is a logo with both dark and
+  // coloured parts, which inverting would spoil, or a <use> that cannot be read.
+  function needsPale(el, r) {
+    const svg = r.width < MIN_PANEL.w && el.querySelector('svg');
     if (!svg) return false;
+    if (svg.querySelector('use')) return !hasWords(el);
     const { dark, other } = tally(svg, theme.raised);
-    return !(dark && other);
+    return !!(dark && other);
   }
 
   /* ── Logos ──────────────────────────────────────────────────── */
@@ -535,10 +549,11 @@
     for (const z of zones) z.setAttribute(ART, '');
   }
 
-  function run(roots) {
+  // `soft`: movement and fades under the pointer play on, see dark.css.
+  function run(roots, soft) {
     const writes = [];
     const plan = { art: [], images: [], set: (el, key, value) => writes.push([el, key, value]) };
-    for (const root of roots) root.setAttribute(MEASURE, '');
+    for (const root of roots) root.setAttribute(MEASURE, soft ? 'soft' : '');
     try {
       roots.forEach(unmark);
       known = new Map();
@@ -561,6 +576,7 @@
   /* ── Scheduling ─────────────────────────────────────────────── */
   const dirty = new Set();   // elements to look at again
   const fresh = new Set();   // those of them that were just added
+  let hoverOnly = true;      // nothing but the pointer or focus has moved
   let timer = null;
   let frame = 0;
   const active = () => ROOT.classList.contains('se-dark') && document.body;
@@ -570,6 +586,8 @@
     cancelAnimationFrame(frame);
     timer = null;
     frame = 0;
+    const soft = hoverOnly;
+    hoverOnly = true;
     if (!active()) { dirty.clear(); fresh.clear(); return; }
     readTheme();
     known = new Map();
@@ -587,14 +605,15 @@
       for (let p = el.parentElement; p; p = p.parentElement) if (roots.has(p)) return false;
       return true;
     });
-    if (list.length) run(list);
+    if (list.length) run(list, soft);
     known = new Map();
     observer.takeRecords();
     rootObserver.takeRecords();
   }
 
-  function queue(el, delay = 80) {
+  function queue(el, delay = 80, hover = false) {
     dirty.add(el);
+    if (!hover) hoverOnly = false;
     if (timer === null) timer = setTimeout(flush, delay);
   }
 
@@ -614,14 +633,17 @@
 
   const observer = new MutationObserver(records => {
     if (!active()) return;
+    const cleared = new Set();   // had text a moment ago
     for (const r of records) {
       if (r.type === 'childList') {
         for (const n of r.addedNodes) if (n.nodeType === 1) queueNew(n);
         // Text put into an element that had none. A counter that only swaps its
         // text keeps its colours, so it is not read again on every tick.
-        if (hasText(r.addedNodes) && !hasText(r.removedNodes)) queueNew(r.target);
+        if (hasText(r.removedNodes)) cleared.add(r.target);
+        else if (hasText(r.addedNodes) && !cleared.has(r.target)) queueNew(r.target);
       } else if (r.type === 'characterData') {
-        if (!r.oldValue.trim() && r.target.nodeValue.trim() && r.target.parentElement) queueNew(r.target.parentElement);
+        if (r.oldValue.trim()) cleared.add(r.target);
+        else if (r.target.nodeValue.trim() && r.target.parentElement && !cleared.has(r.target)) queueNew(r.target.parentElement);
       } else if (r.target !== document.body) {
         if (r.attributeName === 'style') {
           const now = r.target.getAttribute('style') || '';
@@ -637,16 +659,24 @@
 
   // Buttons, rows and options may turn pale under the pointer, so they are read
   // again on the way in and on the way out, each one the pointer is inside.
-  const HOVER = 'a, button, li, tr, label, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [class*="hover:"]';
+  const HOVER = 'a, button, li, tr, label, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [class*="hover:"], .group, [class*="group/"]';
+  const FOCUS = '[class*="focus:bg-"], [class*="focus:text-"]';
   let hovered = [];
-  function onPointer(e) {
-    if (e.pointerType !== 'mouse' || !active()) return;
-    const now = [];
-    for (let el = e.target.closest ? e.target.closest(HOVER) : null; el && el !== document.body; el = el.parentElement && el.parentElement.closest(HOVER)) now.push(el);
+  function hover(now) {
+    if (!active()) { hovered = []; return; }
     for (const el of [...hovered.filter(h => !now.includes(h)), ...now.filter(n => !hovered.includes(n))]) {
-      if (!el.closest(`[${ART}]`)) queue(el, 30);
+      if (!el.closest(`[${ART}]`)) queue(el, 30, true);
     }
     hovered = now;
+  }
+  function onPointer(e) {
+    if (e.pointerType !== 'mouse') return;
+    const now = [];
+    for (let el = e.target.closest ? e.target.closest(HOVER) : null; el && el !== document.body; el = el.parentElement && el.parentElement.closest(HOVER)) now.push(el);
+    hover(now);
+  }
+  function onFocus(e) {
+    if (active() && e.target.matches && e.target.matches(FOCUS) && !e.target.closest(`[${ART}]`)) queue(e.target, 30, true);
   }
 
   // Theme switched, or its colours changed. Wait out the .18s fade so that
@@ -669,13 +699,16 @@
   function start() {
     lastSignature = signature();
     observer.observe(document.body, { childList: true, subtree: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true,
-      attributeFilter: ['class', 'style', 'src', 'data-state', 'hidden', 'disabled', 'aria-disabled', 'aria-selected'] });
+      attributeFilter: ['class', 'style', 'src', 'data-state', 'hidden', 'disabled', 'aria-disabled', 'aria-selected', 'data-highlighted'] });
     rootObserver.observe(ROOT, { attributes: true, attributeFilter: ['class', 'style'] });
     // load does not bubble, but it can be captured
     document.addEventListener('load', e => {
       if (e.target.tagName === 'IMG' && active()) { fresh.add(e.target); queue(e.target); }
     }, true);
     document.addEventListener('pointerover', onPointer, { passive: true });
+    ROOT.addEventListener('pointerleave', () => hover([]), { passive: true });   // out of the window
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('focusout', onFocus);
     // Phones also report a resize whenever the address bar slides away.
     let width = innerWidth;
     window.addEventListener('resize', () => {

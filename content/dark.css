@@ -1349,6 +1349,11 @@ html.se-dark [data-se-adapt~="st"]:not(#_) { stroke: var(--se-a-st) !important; 
 
 /* On only while adapt.js measures, within one task: a transition would report
    the colour it starts from. */
-[data-se-measure], [data-se-measure] *, [data-se-measure] *::before, [data-se-measure] *::after {
+[data-se-measure=""], [data-se-measure=""] *, [data-se-measure=""] *::before, [data-se-measure=""] *::after {
   transition: none !important;
+}
+
+/* Under the pointer only the colours are held, so that zooms and fades play on. */
+[data-se-measure="soft"], [data-se-measure="soft"] *, [data-se-measure="soft"] *::before, [data-se-measure="soft"] *::after {
+  transition-property: transform, translate, scale, rotate, opacity, box-shadow, width, height !important;
 }
